@@ -4,7 +4,6 @@ import {
   Filter,
   Lock,
   MoreVertical,
-  Pencil,
   Plus,
   Trash2,
   X,

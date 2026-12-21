@@ -71,7 +71,6 @@ const PRIMARY = `${BTN} bg-[#ED691D] text-white hover:bg-[#d85b14]`;
 const OUTLINE = `${BTN} border border-[#D4D4D4] bg-white text-[#003985] hover:bg-[#F4F6F9] disabled:opacity-40`;
 const ROUND = `flex h-9 w-9 items-center justify-center rounded-full border border-[#D4D4D4] bg-white text-[#005e85] hover:bg-[#F4F6F9] ${ANIM}`;
 const TOOL = `inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#DDDBDA] bg-white px-3 text-xs font-medium text-[#003985] hover:bg-[#F4F6F9] ${ANIM}`;
-const CARD = 'rounded-[8px] border border-[#D4D4D4] bg-white p-4';
 
 const iso = (d: Date) => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 const addDays = (n: number) => iso(new Date(Date.now() + n * 86400000));

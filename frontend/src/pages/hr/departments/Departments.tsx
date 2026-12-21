@@ -315,45 +315,6 @@ function ToolbarSort({ sort }: { sort: TbSort }) {
   );
 }
 
-/** Client-side sort for tables that had no sorting yet. Returns the sorted rows + props for <ToolbarSort />. */
-function useListSort<T>(
-  rows: T[],
-  cols: { id: string; label: string; get: (r: T) => string | number }[],
-): { rows: T[]; sort: TbSort } {
-  const [key, setKey] = useState('');
-  const [asc, setAsc] = useState(true);
-  const colsRef = useRef(cols);
-  colsRef.current = cols;
-  const sorted = useMemo(() => {
-    const c = colsRef.current.find((x) => x.id === key);
-    if (!c) return rows;
-    return [...rows].sort((a, b) => {
-      const x = c.get(a);
-      const y = c.get(b);
-      const r =
-        typeof x === 'number' && typeof y === 'number'
-          ? x - y
-          : String(x).localeCompare(String(y), undefined, { numeric: true, sensitivity: 'base' });
-      return asc ? r : -r;
-    });
-  }, [rows, key, asc]);
-  return {
-    rows: sorted,
-    sort: {
-      options: cols.map(({ id, label }) => ({ id, label })),
-      value: key,
-      asc,
-      onPick: (id) => {
-        if (id === key) setAsc((p) => !p);
-        else {
-          setKey(id);
-          setAsc(true);
-        }
-      },
-    },
-  };
-}
-
 /** ⋮ menu: Delete (checked rows of `table`) + Filter — same as Contacts. */
 function ToolbarMore({
   onDelete, filters, onFilter, onClear, table, active,
@@ -1014,8 +975,8 @@ export function Departments() {
   const [page, setPage] = useState(1);
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const [openRowMenuId, setOpenRowMenuId] = useState<string | null>(null);
-  const [showSortMenu, setShowSortMenu] = useState(false);
-  const [showColMenu, setShowColMenu] = useState(false);
+  const [, setShowSortMenu] = useState(false);
+  const [, setShowColMenu] = useState(false);
   const [showFilterPanel, setShowFilterPanel] = useState(false);
   const [visibleCols, setVisibleCols] = useState<DeptSortField[]>(
     DEPT_COLUMNS.map((c) => c.field),

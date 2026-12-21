@@ -258,7 +258,6 @@ export default function DepartmentWiseReports() {
     const countOf = (s: string) => searchedRows.filter((r) => r.Status === s).length;
     const completedCount = filteredRows.filter((r) => r.Status === 'Completed' || r.Status === 'Approved').length;
     const pendingCount = filteredRows.filter((r) => r.Status === 'Pending' || r.Status === 'In Progress').length;
-    const totalValue = filteredRows.reduce((s, r) => s + (Number(String(r['Value / Qty'] ?? '').replace(/[^\d]/g, '')) || 0), 0);
 
     return (
       <div className="space-y-4">

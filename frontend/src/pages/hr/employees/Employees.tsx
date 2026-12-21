@@ -61,13 +61,6 @@ const ANIM =
 const TB_BASE = 'inline-flex items-center gap-1.5 rounded-md border px-3 py-2 text-xs font-medium';
 const TB_IDLE = 'border-[#D4D4D4] bg-white text-slate-700 hover:bg-[#F3F3F3]';
 
-/** Container + search-box classes, identical to the Contacts toolbar. */
-const TB_BAR =
-  'flex flex-col gap-3 rounded-lg border border-[#D4D4D4] bg-white px-3 py-3 shadow-sm sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:px-4';
-const TB_SEARCH_WRAP = 'relative w-full min-w-0 sm:min-w-[220px] sm:flex-1 sm:max-w-md';
-const TB_SEARCH_INPUT =
-  'w-full rounded-md border border-[#D4D4D4] bg-white py-2 pl-9 pr-3 text-xs text-slate-800 placeholder:text-slate-400 focus:border-[#003985] focus:outline-none';
-
 /** Closes a dropdown on outside click / Escape. Attach the returned ref to the wrapper element. */
 function useDismiss(open: boolean, close: () => void) {
   const ref = useRef<HTMLDivElement>(null);
@@ -322,45 +315,6 @@ function ToolbarSort({ sort }: { sort: TbSort }) {
       )}
     </div>
   );
-}
-
-/** Client-side sort for tables that had no sorting yet. Returns the sorted rows + props for <ToolbarSort />. */
-function useListSort<T>(
-  rows: T[],
-  cols: { id: string; label: string; get: (r: T) => string | number }[],
-): { rows: T[]; sort: TbSort } {
-  const [key, setKey] = useState('');
-  const [asc, setAsc] = useState(true);
-  const colsRef = useRef(cols);
-  colsRef.current = cols;
-  const sorted = useMemo(() => {
-    const c = colsRef.current.find((x) => x.id === key);
-    if (!c) return rows;
-    return [...rows].sort((a, b) => {
-      const x = c.get(a);
-      const y = c.get(b);
-      const r =
-        typeof x === 'number' && typeof y === 'number'
-          ? x - y
-          : String(x).localeCompare(String(y), undefined, { numeric: true, sensitivity: 'base' });
-      return asc ? r : -r;
-    });
-  }, [rows, key, asc]);
-  return {
-    rows: sorted,
-    sort: {
-      options: cols.map(({ id, label }) => ({ id, label })),
-      value: key,
-      asc,
-      onPick: (id) => {
-        if (id === key) setAsc((p) => !p);
-        else {
-          setKey(id);
-          setAsc(true);
-        }
-      },
-    },
-  };
 }
 
 /** ⋮ menu: Delete (checked rows of `table`) + Filter — same as Contacts. */
@@ -1145,8 +1099,7 @@ export function Employees() {
   const [page, setPage] = useState(1);
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const [openRowMenuId, setOpenRowMenuId] = useState<string | null>(null);
-  const [showSortMenu, setShowSortMenu] = useState(false);
-  const [isRefreshing, setIsRefreshing] = useState(false);
+  const [, setShowSortMenu] = useState(false);
   const [showFilterPanel, setShowFilterPanel] = useState(false);
   const [visibleCols, setVisibleCols] = useState<SortField[]>(
     DIRECTORY_COLUMNS.map((c) => c.field),
