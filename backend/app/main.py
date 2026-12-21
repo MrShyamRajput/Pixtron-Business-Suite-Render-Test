@@ -3,6 +3,7 @@ from functools import partial
 from threading import RLock
 
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 from app.shared.email_service import create_email_service
 from app.core.config import get_settings
 from app.modules.auth.repositories import InMemoryUserRepository
@@ -132,6 +133,13 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["https://pixtron-frontend-test.onrender.com"],
+    allow_credentials=False,
+    allow_methods=["*"],
+    allow_headers=["Authorization", "Content-Type"],
+)
 
 app.include_router(
     auth_router,
