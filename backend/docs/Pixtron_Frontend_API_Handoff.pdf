@@ -1,0 +1,1031 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [6 0 R 8 0 R 10 0 R 12 0 R 14 0 R 16 0 R 18 0 R 20 0 R 22 0 R 24 0 R 26 0 R 28 0 R] /Count 12 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Length 8572 >>
+stream
+BT /F2 20.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 784.0 Tm (Pixtron frontend API handoff) Tj ET
+BT /F1 8.6 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 745.0 Tm (Source: running FastAPI OpenAPI contract on 15 December 2026. Use http://127.0.0.1:8000/docs and) Tj ET
+BT /F1 8.6 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 734.4 Tm (http://127.0.0.1:8000/openapi.json for constraints and generated client types.) Tj ET
+BT /F1 8.6 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 719.8 Tm (Coverage: 140 operations, 53 named request-body schemas, 35 declared response models. Last full suite: 213) Tj ET
+BT /F1 8.6 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 709.2 Tm (passed, 1 existing warning.) Tj ET
+BT /F2 13.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 694.6 Tm (Backend access model) Tj ET
+BT /F1 8.6 Tf 0.06 0.18 0.29 rg 1 0 0 1 50.0 670.6 Tm (- Multi-role DRBAC is implemented. Permission and data-scope grants are resolved on each request. Module) Tj ET
+BT /F1 8.6 Tf 0.06 0.18 0.29 rg 1 0 0 1 50.0 660.0 Tm (entitlement, tenant/subscription eligibility, authentication and session validity are also checked) Tj ET
+BT /F1 8.6 Tf 0.06 0.18 0.29 rg 1 0 0 1 50.0 649.4 Tm (server-side.) Tj ET
+BT /F1 8.6 Tf 0.06 0.18 0.29 rg 1 0 0 1 50.0 638.8 Tm (- GET /api/v1/auth/me returns identity and role codes. GET /api/v1/subscriptions/me/modules returns current) Tj ET
+BT /F1 8.6 Tf 0.06 0.18 0.29 rg 1 0 0 1 50.0 628.2 Tm (module entitlements.) Tj ET
+BT /F1 8.6 Tf 0.06 0.18 0.29 rg 1 0 0 1 50.0 617.6 Tm (- There is no ordinary-user effective-permissions discovery endpoint. The backend enforces feature rights,) Tj ET
+BT /F1 8.6 Tf 0.06 0.18 0.29 rg 1 0 0 1 50.0 607.0 Tm (but the frontend cannot fully derive custom-role action visibility from these two responses. HTTP 403) Tj ET
+BT /F1 8.6 Tf 0.06 0.18 0.29 rg 1 0 0 1 50.0 596.4 Tm (remains authoritative. A precise menu/action-rights API needs separate approval.) Tj ET
+BT /F1 8.6 Tf 0.06 0.18 0.29 rg 1 0 0 1 50.0 585.8 Tm (- All login users require TOTP MFA. Use in-memory token handling in the UI. Refresh rotates credentials. A) Tj ET
+BT /F1 8.6 Tf 0.06 0.18 0.29 rg 1 0 0 1 50.0 575.2 Tm (renewal-only session for an expired subscription has no refresh credential and only limited renewal routes.) Tj ET
+BT /F2 13.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 560.6 Tm (UI mapping) Tj ET
+BT /F2 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 536.6 Tm (UI area  |  Integrated backend) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 528.6 Tm (Login/account  |  Authentication, MFA, password recovery, personal sessions) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 520.6 Tm (Super Admin area  |  Companies/tenants, module registry, plans, subscription assignment and renewal decisions) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 512.6 Tm (Company settings area  |  Profile/logo, roles and grants, security policy, company sessions, subscription) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 504.6 Tm (summary/renewal, audit) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 496.6 Tm (HR  |  Employees, departments, teams, mailbox verification, attendance, leave, holidays, payroll) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 488.6 Tm (Resources / Resources  |  Asset inventory) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 480.6 Tm (Resources / Allocation  |  Employee and Team issue, transfer, reallocate, return and history) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 472.6 Tm (Resources / Availability  |  Current state, maintenance/unavailable changes and history) Tj ET
+BT /F1 8.6 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 460.6 Tm (Other business tabs in the supplied sidebar do not yet have integrated business APIs. Project allocation is) Tj ET
+BT /F1 8.6 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 450.0 Tm (not part of Resources.) Tj ET
+BT /F2 13.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 435.4 Tm (Working flows) Tj ET
+BT /F1 8.6 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 411.4 Tm (1. Super Admin: POST /auth/login; if prompted POST /auth/mfa/enroll; then POST /auth/mfa/verify. Use the) Tj ET
+BT /F1 8.6 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 400.8 Tm (issued bearer credential for protected calls. GET /auth/me identifies the user.) Tj ET
+BT /F1 8.6 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 390.2 Tm (2. Onboarding: Super Admin POST /module-registry, POST /subscription-plans, POST /companies, then POST) Tj ET
+BT /F1 8.6 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 379.6 Tm (/companies/{company_id}/activate. Company starts inactive and activation sends private invitation mail.) Tj ET
+BT /F1 8.6 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 369.0 Tm (Invitee POST /auth/password/setup, then common login and MFA.) Tj ET
+BT /F1 8.6 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 358.4 Tm (3. Company navigation: after MFA call GET /subscriptions/me/modules. Display only entitled, implemented) Tj ET
+BT /F1 8.6 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 347.8 Tm (business modules. Treat 403 as authoritative for individual actions. Role reassignment revokes sessions; the) Tj ET
+BT /F1 8.6 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 337.2 Tm (user must log in again.) Tj ET
+BT /F1 8.6 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 326.6 Tm (4. Employee login: authorized user POST /employees; POST /employees/{employee_id}/mailbox-verification;) Tj ET
+BT /F1 8.6 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 316.0 Tm (private token at POST /hr/mailbox-verification/confirm; POST /settings/employee-accounts with verified) Tj ET
+BT /F1 8.6 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 305.4 Tm (employee UUID, email and role IDs; invitee completes password setup, login and MFA.) Tj ET
+BT /F1 8.6 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 294.8 Tm (5. Employee offboarding: HR status Inactive blocks and revokes login. Restoring HR Active alone does not) Tj ET
+BT /F1 8.6 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 284.2 Tm (reactivate the login account; use the authorized Settings reactivation route.) Tj ET
+BT /F1 8.6 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 273.6 Tm (6. Subscriptions: Company Admin GET /subscriptions/me and submit one pending renewal request; Super Admin) Tj ET
+BT /F1 8.6 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 263.0 Tm (decides. Expired-company renewal-only sessions can read summary, submit/track renewal and logout. Approved) Tj ET
+BT /F1 8.6 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 252.4 Tm (renewal requires fresh login and MFA.) Tj ET
+BT /F1 8.6 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 241.8 Tm (7. Attendance: read/update office policy, employee check-in/out, assigned-manager decision/correction.) Tj ET
+BT /F1 8.6 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 231.2 Tm (Leave: employee submits; assigned manager approves/rejects; pending request may be cancelled. Holidays are) Tj ET
+BT /F1 8.6 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 220.6 Tm (tenant/department scoped.) Tj ET
+BT /F1 8.6 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 210.0 Tm (8. Payroll: salary structure, calculate run, submit, independent approval, separate finalization, finalized) Tj ET
+BT /F1 8.6 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 199.4 Tm (payslip. No payment recording is integrated.) Tj ET
+BT /F1 8.6 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 188.8 Tm (9. Resources: create asset; inspect availability; issue to verified active HR Employee or Team;) Tj ET
+BT /F1 8.6 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 178.2 Tm (transfer/reallocate/return; read histories. HR employee Resources view returns that employee's active) Tj ET
+BT /F1 8.6 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 167.6 Tm (Employee allocations only. Project target is rejected.) Tj ET
+BT /F2 13.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 153.0 Tm (Response and error conventions) Tj ET
+BT /F1 8.6 Tf 0.06 0.18 0.29 rg 1 0 0 1 50.0 129.0 Tm (- Most business operations return JSON with success, message and data. Some list responses put items, total,) Tj ET
+BT /F1 8.6 Tf 0.06 0.18 0.29 rg 1 0 0 1 50.0 118.4 Tm (page, limit and pages inside data. Authentication challenge/token responses have separate schemas. HTTP 204) Tj ET
+BT /F1 8.6 Tf 0.06 0.18 0.29 rg 1 0 0 1 50.0 107.8 Tm (has no body.) Tj ET
+BT /F1 8.6 Tf 0.06 0.18 0.29 rg 1 0 0 1 50.0 97.2 Tm (- Send Authorization: Bearer <access token> on protected routes. JSON requests use application/json. Logo) Tj ET
+BT /F1 8.6 Tf 0.06 0.18 0.29 rg 1 0 0 1 50.0 86.6 Tm (upload uses the operation's binary media type.) Tj ET
+BT /F1 8.6 Tf 0.06 0.18 0.29 rg 1 0 0 1 50.0 76.0 Tm (- Typical errors: 401 invalid authentication/session, 403 missing entitlement/permission/scope, 404 absent) Tj ET
+BT /F1 8.6 Tf 0.06 0.18 0.29 rg 1 0 0 1 50.0 65.4 Tm (or tenant-hidden record, 409 conflict, 422 field validation, 429 approved throttling. Never echo passwords,) Tj ET
+BT /F1 8 Tf 0.4 0.46 0.52 rg 1 0 0 1 517 26 Tm (Page 1 of 12) Tj ET
+endstream
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 5 0 R >>
+endobj
+7 0 obj
+<< /Length 10929 >>
+stream
+BT /F1 8.6 Tf 0.06 0.18 0.29 rg 1 0 0 1 50.0 784.0 Tm (OTPs, action tokens, bearer tokens or raw request bodies in UI errors.) Tj ET
+BT /F1 8.6 Tf 0.06 0.18 0.29 rg 1 0 0 1 50.0 773.4 Tm (- Response schema column says unspecified where the route has no declared OpenAPI response model; inspect) Tj ET
+BT /F1 8.6 Tf 0.06 0.18 0.29 rg 1 0 0 1 50.0 762.8 Tm (the actual operation response before binding strict frontend types.) Tj ET
+BT /F2 13.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 748.2 Tm (Complete operation catalogue) Tj ET
+BT /F2 10.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 724.2 Tm (Authentication) Tj ET
+BT /F2 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 707.2 Tm (Method  |  Exact path  |  Request body schema  |  Media  |  Success status  |  Declared response model) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 699.2 Tm (POST  |  /api/v1/auth/login  |  LoginRequest  |  application/json  |  200  |  LoginResponse) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 691.2 Tm (POST  |  /api/v1/auth/mfa/enroll  |  MFAEnrollmentRequest  |  application/json  |  200  |) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 683.2 Tm (MFAEnrollmentResponse) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 675.2 Tm (POST  |  /api/v1/auth/mfa/verify  |  MFAVerificationRequest  |  application/json  |  200  |  LoginResponse) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 667.2 Tm (POST  |  /api/v1/auth/refresh  |  RefreshRequest  |  application/json  |  200  |  LoginResponse) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 659.2 Tm (GET  |  /api/v1/auth/me  |  None  |  None  |  200  |  unspecified) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 651.2 Tm (POST  |  /api/v1/auth/logout  |  None  |  None  |  200  |  unspecified) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 643.2 Tm (POST  |  /api/v1/auth/logout-all  |  None  |  None  |  200  |  unspecified) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 635.2 Tm (POST  |  /api/v1/auth/password/setup  |  PasswordSetupRequest  |  application/json  |  200  |  unspecified) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 627.2 Tm (POST  |  /api/v1/auth/password/forgot  |  ForgotPasswordRequest  |  application/json  |  200  |  unspecified) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 619.2 Tm (POST  |  /api/v1/auth/password/reset  |  ResetPasswordRequest  |  application/json  |  200  |  unspecified) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 611.2 Tm (POST  |  /api/v1/auth/password/change  |  ChangePasswordRequest  |  application/json  |  200  |  unspecified) Tj ET
+BT /F2 10.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 599.2 Tm (Companies) Tj ET
+BT /F2 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 582.2 Tm (Method  |  Exact path  |  Request body schema  |  Media  |  Success status  |  Declared response model) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 574.2 Tm (POST  |  /api/v1/companies  |  CompanyRegistration  |  application/json  |  201  |  unspecified) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 566.2 Tm (GET  |  /api/v1/companies  |  None  |  None  |  200  |  unspecified) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 558.2 Tm (GET  |  /api/v1/companies/{company_id}  |  None  |  None  |  200  |  unspecified) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 550.2 Tm (PATCH  |  /api/v1/companies/{company_id}  |  CompanyUpdate  |  application/json  |  200  |  unspecified) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 542.2 Tm (DELETE  |  /api/v1/companies/{company_id}  |  None  |  None  |  200  |  unspecified) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 534.2 Tm (PUT  |  /api/v1/companies/{company_id}/subscription  |  AssignmentInput  |  application/json  |  200  |) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 526.2 Tm (unspecified) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 518.2 Tm (POST  |  /api/v1/companies/{company_id}/activate  |  None  |  None  |  200  |  unspecified) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 510.2 Tm (POST  |  /api/v1/companies/{company_id}/deactivate  |  None  |  None  |  200  |  unspecified) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 502.2 Tm (POST  |  /api/v1/companies/{company_id}/invitation/resend  |  None  |  None  |  200  |  unspecified) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 494.2 Tm (PUT  |  /api/v1/companies/{company_id}/logo  |  string \(binary\)  |  image/png  |  204  |  No body or) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 486.2 Tm (unspecified) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 478.2 Tm (GET  |  /api/v1/companies/{company_id}/logo  |  None  |  None  |  200  |  string \(binary\)) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 470.2 Tm (DELETE  |  /api/v1/companies/{company_id}/logo  |  None  |  None  |  204  |  No body or unspecified) Tj ET
+BT /F2 10.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 458.2 Tm (Subscription Entitlements) Tj ET
+BT /F2 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 441.2 Tm (Method  |  Exact path  |  Request body schema  |  Media  |  Success status  |  Declared response model) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 433.2 Tm (GET  |  /api/v1/subscriptions/me/modules  |  None  |  None  |  200  |  unspecified) Tj ET
+BT /F2 10.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 421.2 Tm (Subscription Plans) Tj ET
+BT /F2 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 404.2 Tm (Method  |  Exact path  |  Request body schema  |  Media  |  Success status  |  Declared response model) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 396.2 Tm (GET  |  /api/v1/subscription-plans  |  None  |  None  |  200  |  unspecified) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 388.2 Tm (POST  |  /api/v1/subscription-plans  |  PlanCreate  |  application/json  |  201  |  unspecified) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 380.2 Tm (PATCH  |  /api/v1/subscription-plans/{plan_id}  |  PlanUpdate  |  application/json  |  200  |  unspecified) Tj ET
+BT /F2 10.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 368.2 Tm (Module Registry) Tj ET
+BT /F2 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 351.2 Tm (Method  |  Exact path  |  Request body schema  |  Media  |  Success status  |  Declared response model) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 343.2 Tm (GET  |  /api/v1/module-registry  |  None  |  None  |  200  |  unspecified) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 335.2 Tm (POST  |  /api/v1/module-registry  |  ModuleCreate  |  application/json  |  201  |  unspecified) Tj ET
+BT /F2 10.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 323.2 Tm (Subscription Reporting) Tj ET
+BT /F2 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 306.2 Tm (Method  |  Exact path  |  Request body schema  |  Media  |  Success status  |  Declared response model) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 298.2 Tm (GET  |  /api/v1/subscriptions/me  |  None  |  None  |  200  |  unspecified) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 290.2 Tm (GET  |  /api/v1/subscriptions/me/usage  |  None  |  None  |  200  |  unspecified) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 282.2 Tm (GET  |  /api/v1/subscriptions/me/billing-history  |  None  |  None  |  200  |  unspecified) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 274.2 Tm (POST  |  /api/v1/subscriptions/me/renewal-requests  |  None  |  None  |  201  |  unspecified) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 266.2 Tm (GET  |  /api/v1/subscriptions/me/renewal-requests  |  None  |  None  |  200  |  unspecified) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 258.2 Tm (GET  |  /api/v1/subscriptions/me/renewal-requests/{request_id}  |  None  |  None  |  200  |  unspecified) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 250.2 Tm (GET  |  /api/v1/subscriptions/renewal-requests  |  None  |  None  |  200  |  unspecified) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 242.2 Tm (GET  |  /api/v1/subscriptions/renewal-requests/{request_id}  |  None  |  None  |  200  |  unspecified) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 234.2 Tm (POST  |  /api/v1/subscriptions/renewal-requests/{request_id}/approve  |  ApprovalInput  |  application/json  |) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 226.2 Tm (200  |  unspecified) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 218.2 Tm (POST  |  /api/v1/subscriptions/renewal-requests/{request_id}/reject  |  None  |  None  |  200  |  unspecified) Tj ET
+BT /F2 10.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 206.2 Tm (Settings) Tj ET
+BT /F2 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 189.2 Tm (Method  |  Exact path  |  Request body schema  |  Media  |  Success status  |  Declared response model) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 181.2 Tm (GET  |  /api/v1/settings/roles  |  None  |  None  |  200  |  unspecified) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 173.2 Tm (POST  |  /api/v1/settings/roles  |  RoleName  |  application/json  |  201  |  unspecified) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 165.2 Tm (GET  |  /api/v1/settings/permissions  |  None  |  None  |  200  |  unspecified) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 157.2 Tm (GET  |  /api/v1/settings/roles/{role_id}  |  None  |  None  |  200  |  unspecified) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 149.2 Tm (PATCH  |  /api/v1/settings/roles/{role_id}  |  RoleName  |  application/json  |  200  |  unspecified) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 141.2 Tm (DELETE  |  /api/v1/settings/roles/{role_id}  |  None  |  None  |  200  |  unspecified) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 133.2 Tm (GET  |  /api/v1/settings/roles/{role_id}/permissions  |  None  |  None  |  200  |  unspecified) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 125.2 Tm (PUT  |  /api/v1/settings/roles/{role_id}/permissions  |  GrantReplacement  |  application/json  |  200  |) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 117.2 Tm (unspecified) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 109.2 Tm (GET  |  /api/v1/settings/tenants/{tenant_id}/roles  |  None  |  None  |  200  |  unspecified) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 101.2 Tm (POST  |  /api/v1/settings/employee-accounts  |  EmployeeOnboarding  |  application/json  |  201  |) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 93.2 Tm (unspecified) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 85.2 Tm (POST  |  /api/v1/settings/employee-accounts/{employee_id}/reactivate  |  None  |  None  |  200  |  unspecified) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 77.2 Tm (PUT  |  /api/v1/settings/users/{user_id}/role  |  RoleAssignment  |  application/json  |  200  |  unspecified) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 69.2 Tm (PUT  |  /api/v1/settings/tenants/{tenant_id}/users/{user_id}/role  |  RoleAssignment  |  application/json  |) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 61.2 Tm (200  |  unspecified) Tj ET
+BT /F1 8 Tf 0.4 0.46 0.52 rg 1 0 0 1 517 26 Tm (Page 2 of 12) Tj ET
+endstream
+endobj
+8 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 7 0 R >>
+endobj
+9 0 obj
+<< /Length 11200 >>
+stream
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 784.0 Tm (PUT  |  /api/v1/settings/users/{user_id}/role-assignment-authority  |  DelegationInput  |  application/json  |) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 776.0 Tm (200  |  unspecified) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 768.0 Tm (PUT  |  /api/v1/settings/users/{user_id}/employee-onboarding-authority  |  DelegationInput  |) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 760.0 Tm (application/json  |  200  |  unspecified) Tj ET
+BT /F2 10.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 748.0 Tm (Security and Sessions) Tj ET
+BT /F2 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 731.0 Tm (Method  |  Exact path  |  Request body schema  |  Media  |  Success status  |  Declared response model) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 723.0 Tm (GET  |  /api/v1/settings/security-policy  |  None  |  None  |  200  |  unspecified) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 715.0 Tm (PATCH  |  /api/v1/settings/security-policy  |  SecurityPolicyPatch  |  application/json  |  200  |) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 707.0 Tm (unspecified) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 699.0 Tm (GET  |  /api/v1/auth/sessions  |  None  |  None  |  200  |  unspecified) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 691.0 Tm (DELETE  |  /api/v1/auth/sessions/{session_id}  |  None  |  None  |  204  |  No body or unspecified) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 683.0 Tm (GET  |  /api/v1/settings/sessions  |  None  |  None  |  200  |  unspecified) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 675.0 Tm (DELETE  |  /api/v1/settings/sessions/{session_id}  |  None  |  None  |  204  |  No body or unspecified) Tj ET
+BT /F2 10.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 663.0 Tm (Audit) Tj ET
+BT /F2 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 646.0 Tm (Method  |  Exact path  |  Request body schema  |  Media  |  Success status  |  Declared response model) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 638.0 Tm (GET  |  /api/v1/audit/events  |  None  |  None  |  200  |  AuditPage) Tj ET
+BT /F2 10.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 626.0 Tm (HR Employees) Tj ET
+BT /F2 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 609.0 Tm (Method  |  Exact path  |  Request body schema  |  Media  |  Success status  |  Declared response model) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 601.0 Tm (GET  |  /api/v1/employees  |  None  |  None  |  200  |  HRResponse_HRPage_EmployeeRecord__) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 593.0 Tm (POST  |  /api/v1/employees  |  EmployeeCreate  |  application/json  |  201  |  HRResponse_EmployeeRecord_) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 585.0 Tm (GET  |  /api/v1/employees/{employee_id}  |  None  |  None  |  200  |  HRResponse_EmployeeRecord_) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 577.0 Tm (PATCH  |  /api/v1/employees/{employee_id}  |  EmployeeUpdate  |  application/json  |  200  |) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 569.0 Tm (HRResponse_EmployeeRecord_) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 561.0 Tm (DELETE  |  /api/v1/employees/{employee_id}  |  None  |  None  |  200  |  HRResponse_EmployeeRecord_) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 553.0 Tm (GET  |  /api/v1/employees/{employee_id}/resources  |  None  |  None  |  200  |) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 545.0 Tm (HRResponse_list_AllocationRecord__) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 537.0 Tm (PATCH  |  /api/v1/employees/{employee_id}/status  |  StatusChange  |  application/json  |  200  |) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 529.0 Tm (HRResponse_EmployeeRecord_) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 521.0 Tm (PATCH  |  /api/v1/employees/{employee_id}/department  |  DepartmentAssignment  |  application/json  |  200  |) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 513.0 Tm (HRResponse_EmployeeRecord_) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 505.0 Tm (PATCH  |  /api/v1/employees/{employee_id}/reporting-manager  |  ManagerAssignment  |  application/json  |  200) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 497.0 Tm (|  HRResponse_EmployeeRecord_) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 489.0 Tm (PATCH  |  /api/v1/employees/{employee_id}/designation  |  DesignationUpdate  |  application/json  |  200  |) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 481.0 Tm (HRResponse_EmployeeRecord_) Tj ET
+BT /F2 10.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 469.0 Tm (HR Departments and Teams) Tj ET
+BT /F2 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 452.0 Tm (Method  |  Exact path  |  Request body schema  |  Media  |  Success status  |  Declared response model) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 444.0 Tm (GET  |  /api/v1/departments  |  None  |  None  |  200  |  HRResponse_list_DepartmentRecord__) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 436.0 Tm (POST  |  /api/v1/departments  |  DepartmentCreate  |  application/json  |  201  |) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 428.0 Tm (HRResponse_DepartmentRecord_) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 420.0 Tm (GET  |  /api/v1/departments/{department_id}  |  None  |  None  |  200  |  HRResponse_DepartmentRecord_) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 412.0 Tm (PATCH  |  /api/v1/departments/{department_id}  |  DepartmentUpdate  |  application/json  |  200  |) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 404.0 Tm (HRResponse_DepartmentRecord_) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 396.0 Tm (DELETE  |  /api/v1/departments/{department_id}  |  None  |  None  |  200  |  HRResponse_DepartmentRecord_) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 388.0 Tm (PATCH  |  /api/v1/departments/{department_id}/manager  |  DepartmentManagerAssignment  |  application/json  |) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 380.0 Tm (200  |  HRResponse_DepartmentRecord_) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 372.0 Tm (GET  |  /api/v1/departments/{department_id}/teams  |  None  |  None  |  200  |  HRResponse_list_TeamRecord__) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 364.0 Tm (GET  |  /api/v1/teams  |  None  |  None  |  200  |  HRResponse_HRPage_TeamRecord__) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 356.0 Tm (POST  |  /api/v1/teams  |  TeamCreate  |  application/json  |  201  |  HRResponse_TeamRecord_) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 348.0 Tm (GET  |  /api/v1/teams/{team_id}  |  None  |  None  |  200  |  HRResponse_TeamRecord_) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 340.0 Tm (PATCH  |  /api/v1/teams/{team_id}  |  TeamUpdate  |  application/json  |  200  |  HRResponse_TeamRecord_) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 332.0 Tm (DELETE  |  /api/v1/teams/{team_id}  |  None  |  None  |  200  |  HRResponse_TeamRecord_) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 324.0 Tm (GET  |  /api/v1/departments/{department_id}/employees  |  None  |  None  |  200  |) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 316.0 Tm (HRResponse_list_EmployeeRecord__) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 308.0 Tm (GET  |  /api/v1/teams/{team_id}/employees  |  None  |  None  |  200  |  HRResponse_list_EmployeeRecord__) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 300.0 Tm (POST  |  /api/v1/teams/{team_id}/employees  |  EmployeeIds  |  application/json  |  200  |) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 292.0 Tm (HRResponse_list_EmployeeRecord__) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 284.0 Tm (DELETE  |  /api/v1/teams/{team_id}/employees/{employee_id}  |  None  |  None  |  200  |) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 276.0 Tm (HRResponse_dict_str__bool__) Tj ET
+BT /F2 10.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 264.0 Tm (HR Mailbox Verification) Tj ET
+BT /F2 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 247.0 Tm (Method  |  Exact path  |  Request body schema  |  Media  |  Success status  |  Declared response model) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 239.0 Tm (POST  |  /api/v1/employees/{employee_id}/mailbox-verification  |  None  |  None  |  202  |  unspecified) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 231.0 Tm (DELETE  |  /api/v1/employees/{employee_id}/mailbox-verification  |  None  |  None  |  200  |  unspecified) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 223.0 Tm (POST  |  /api/v1/hr/mailbox-verification/confirm  |  MailboxConfirmation  |  application/json  |  200  |) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 215.0 Tm (unspecified) Tj ET
+BT /F2 10.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 203.0 Tm (HR Attendance) Tj ET
+BT /F2 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 186.0 Tm (Method  |  Exact path  |  Request body schema  |  Media  |  Success status  |  Declared response model) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 178.0 Tm (GET  |  /api/v1/attendance/policy  |  None  |  None  |  200  |  HRResponse_Union_AttendancePolicy__NoneType__) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 170.0 Tm (PUT  |  /api/v1/attendance/policy  |  AttendancePolicy  |  application/json  |  200  |) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 162.0 Tm (HRResponse_AttendancePolicy_) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 154.0 Tm (GET  |  /api/v1/attendance/pending-approval  |  None  |  None  |  200  |  HRResponse_HRPage_AttendanceRecord__) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 146.0 Tm (GET  |  /api/v1/attendance  |  None  |  None  |  200  |  HRResponse_HRPage_AttendanceRecord__) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 138.0 Tm (POST  |  /api/v1/attendance/check-in  |  AttendanceCheckIn  |  application/json  |  201  |) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 130.0 Tm (HRResponse_AttendanceRecord_) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 122.0 Tm (POST  |  /api/v1/attendance/check-out  |  AttendanceCheckOut  |  application/json  |  200  |) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 114.0 Tm (HRResponse_AttendanceRecord_) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 106.0 Tm (GET  |  /api/v1/attendance/monthly-summary  |  None  |  None  |  200  |  HRResponse_dict_) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 98.0 Tm (GET  |  /api/v1/attendance/reports  |  None  |  None  |  200  |  HRResponse_dict_) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 90.0 Tm (GET  |  /api/v1/attendance/{attendance_id}  |  None  |  None  |  200  |  HRResponse_AttendanceRecord_) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 82.0 Tm (PATCH  |  /api/v1/attendance/{attendance_id}/decision  |  AttendanceDecision  |  application/json  |  200  |) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 74.0 Tm (HRResponse_AttendanceRecord_) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 66.0 Tm (POST  |  /api/v1/attendance/{attendance_id}/correction-request  |  AttendanceCorrectionRequest  |) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 58.0 Tm (application/json  |  200  |  HRResponse_AttendanceRecord_) Tj ET
+BT /F1 8 Tf 0.4 0.46 0.52 rg 1 0 0 1 517 26 Tm (Page 3 of 12) Tj ET
+endstream
+endobj
+10 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 9 0 R >>
+endobj
+11 0 obj
+<< /Length 10165 >>
+stream
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 784.0 Tm (PATCH  |  /api/v1/attendance/{attendance_id}/approve-correction  |  AttendanceCorrectionDecision  |) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 776.0 Tm (application/json  |  200  |  HRResponse_AttendanceRecord_) Tj ET
+BT /F2 10.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 764.0 Tm (HR Leave and Holidays) Tj ET
+BT /F2 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 747.0 Tm (Method  |  Exact path  |  Request body schema  |  Media  |  Success status  |  Declared response model) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 739.0 Tm (GET  |  /api/v1/leaves  |  None  |  None  |  200  |  HRResponse_HRPage_LeaveRecord__) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 731.0 Tm (POST  |  /api/v1/leaves  |  LeaveCreate  |  application/json  |  201  |  HRResponse_LeaveRecord_) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 723.0 Tm (GET  |  /api/v1/leaves/balance/{employee_id}  |  None  |  None  |  200  |  HRResponse_LeaveBalance_) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 715.0 Tm (GET  |  /api/v1/leaves/reports  |  None  |  None  |  200  |  HRResponse_dict_) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 707.0 Tm (GET  |  /api/v1/leaves/{leave_id}  |  None  |  None  |  200  |  HRResponse_LeaveRecord_) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 699.0 Tm (PATCH  |  /api/v1/leaves/{leave_id}/approve  |  LeaveDecision  |  application/json  |  200  |) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 691.0 Tm (HRResponse_LeaveRecord_) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 683.0 Tm (PATCH  |  /api/v1/leaves/{leave_id}/reject  |  LeaveDecision  |  application/json  |  200  |) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 675.0 Tm (HRResponse_LeaveRecord_) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 667.0 Tm (POST  |  /api/v1/leaves/{leave_id}/cancel  |  None  |  None  |  200  |  HRResponse_LeaveRecord_) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 659.0 Tm (GET  |  /api/v1/holiday-calendar  |  None  |  None  |  200  |  HRResponse_list_HolidayRecord__) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 651.0 Tm (POST  |  /api/v1/holiday-calendar  |  HolidayCreate  |  application/json  |  201  |  HRResponse_HolidayRecord_) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 643.0 Tm (PATCH  |  /api/v1/holiday-calendar/{holiday_id}  |  HolidayUpdate  |  application/json  |  200  |) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 635.0 Tm (HRResponse_HolidayRecord_) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 627.0 Tm (DELETE  |  /api/v1/holiday-calendar/{holiday_id}  |  None  |  None  |  200  |  HRResponse_HolidayRecord_) Tj ET
+BT /F2 10.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 615.0 Tm (HR Payroll) Tj ET
+BT /F2 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 598.0 Tm (Method  |  Exact path  |  Request body schema  |  Media  |  Success status  |  Declared response model) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 590.0 Tm (GET  |  /api/v1/payroll/salary-structures  |  None  |  None  |  200  |) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 582.0 Tm (HRResponse_list_SalaryStructureRecord__) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 574.0 Tm (POST  |  /api/v1/payroll/salary-structures  |  SalaryStructureCreate  |  application/json  |  201  |) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 566.0 Tm (HRResponse_SalaryStructureRecord_) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 558.0 Tm (PATCH  |  /api/v1/payroll/salary-structures/{structure_id}  |  SalaryStructureCreate  |  application/json  |) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 550.0 Tm (200  |  HRResponse_SalaryStructureRecord_) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 542.0 Tm (POST  |  /api/v1/payroll/run  |  PayrollRunRequest  |  application/json  |  201  |  HRResponse_PayrollRecord_) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 534.0 Tm (PATCH  |  /api/v1/payroll/{payroll_id}/submit-approval  |  None  |  None  |  200  |  HRResponse_PayrollRecord_) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 526.0 Tm (PATCH  |  /api/v1/payroll/{payroll_id}/approve  |  None  |  None  |  200  |  HRResponse_PayrollRecord_) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 518.0 Tm (PATCH  |  /api/v1/payroll/{payroll_id}/reject  |  PayrollRejection  |  application/json  |  200  |) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 510.0 Tm (HRResponse_PayrollRecord_) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 502.0 Tm (PATCH  |  /api/v1/payroll/{payroll_id}/finalize  |  None  |  None  |  200  |  HRResponse_PayrollRecord_) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 494.0 Tm (GET  |  /api/v1/payroll/{payroll_id}/payslip  |  None  |  None  |  200  |  HRResponse_PayrollLine_) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 486.0 Tm (GET  |  /api/v1/payroll/reports  |  None  |  None  |  200  |  HRResponse_list_dict__) Tj ET
+BT /F2 10.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 474.0 Tm (Resources) Tj ET
+BT /F2 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 457.0 Tm (Method  |  Exact path  |  Request body schema  |  Media  |  Success status  |  Declared response model) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 449.0 Tm (GET  |  /api/v1/resources  |  None  |  None  |  200  |  ResourcesResponse_ResourcePage_) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 441.0 Tm (POST  |  /api/v1/resources  |  ResourceCreate  |  application/json  |  201  |) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 433.0 Tm (ResourcesResponse_ResourceRecord_) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 425.0 Tm (GET  |  /api/v1/resources/{resource_id}  |  None  |  None  |  200  |  ResourcesResponse_ResourceRecord_) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 417.0 Tm (PATCH  |  /api/v1/resources/{resource_id}  |  ResourceUpdate  |  application/json  |  200  |) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 409.0 Tm (ResourcesResponse_ResourceRecord_) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 401.0 Tm (DELETE  |  /api/v1/resources/{resource_id}  |  None  |  None  |  200  |  ResourcesResponse_ResourceRecord_) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 393.0 Tm (GET  |  /api/v1/resources/{resource_id}/availability  |  None  |  None  |  200  |) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 385.0 Tm (ResourcesResponse_ResourceAvailability_) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 377.0 Tm (PATCH  |  /api/v1/resources/{resource_id}/availability  |  ResourceStatusUpdate  |  application/json  |  200) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 369.0 Tm (|  ResourcesResponse_ResourceAvailability_) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 361.0 Tm (GET  |  /api/v1/resources/{resource_id}/availability/history  |  None  |  None  |  200  |) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 353.0 Tm (ResourcesResponse_list_AvailabilityEvent__) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 345.0 Tm (POST  |  /api/v1/resources/{resource_id}/allocations  |  AllocationIssue  |  application/json  |  201  |) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 337.0 Tm (ResourcesResponse_AllocationRecord_) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 329.0 Tm (GET  |  /api/v1/resources/{resource_id}/allocations  |  None  |  None  |  200  |) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 321.0 Tm (ResourcesResponse_list_AllocationRecord__) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 313.0 Tm (GET  |  /api/v1/allocations  |  None  |  None  |  200  |  ResourcesResponse_AllocationPage_) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 305.0 Tm (GET  |  /api/v1/allocations/{allocation_id}  |  None  |  None  |  200  |  ResourcesResponse_AllocationRecord_) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 297.0 Tm (POST  |  /api/v1/allocations/{allocation_id}/return  |  AllocationReturn  |  application/json  |  200  |) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 289.0 Tm (ResourcesResponse_AllocationRecord_) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 281.0 Tm (POST  |  /api/v1/allocations/{allocation_id}/transfer  |  AllocationTransfer  |  application/json  |  200  |) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 273.0 Tm (ResourcesResponse_AllocationRecord_) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 265.0 Tm (POST  |  /api/v1/allocations/{allocation_id}/reallocate  |  AllocationIssue  |  application/json  |  201  |) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 257.0 Tm (ResourcesResponse_AllocationRecord_) Tj ET
+BT /F2 10.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 245.0 Tm (Health) Tj ET
+BT /F2 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 228.0 Tm (Method  |  Exact path  |  Request body schema  |  Media  |  Success status  |  Declared response model) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 220.0 Tm (GET  |  /api/v1/health  |  None  |  None  |  200  |  unspecified) Tj ET
+BT /F2 13.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 208.0 Tm (Request-body schemas) Tj ET
+BT /F1 8.6 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 184.0 Tm (Fields are derived from live OpenAPI. Required fields must be present. Optional fields may still reject) Tj ET
+BT /F1 8.6 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 173.4 Tm (explicit null. Nested model names refer to OpenAPI components. Do not submit type names or placeholders as) Tj ET
+BT /F1 8.6 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 162.8 Tm (literal values.) Tj ET
+BT /F2 10.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 148.2 Tm (AllocationIssue) Tj ET
+BT /F2 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 131.2 Tm (Field  |  Type  |  Required) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 123.2 Tm (assigneeType  |  AssigneeType  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 115.2 Tm (assigneeId  |  string \(uuid\)  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 107.2 Tm (issuedAt  |  string \(date-time\) or null  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 99.2 Tm (expectedReturnAt  |  string \(date-time\) or null  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 91.2 Tm (notes  |  string or null  |  No) Tj ET
+BT /F1 8 Tf 0.4 0.46 0.52 rg 1 0 0 1 517 26 Tm (Page 4 of 12) Tj ET
+endstream
+endobj
+12 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 11 0 R >>
+endobj
+13 0 obj
+<< /Length 6866 >>
+stream
+BT /F2 10.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 784.0 Tm (AllocationReturn) Tj ET
+BT /F2 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 767.0 Tm (Field  |  Type  |  Required) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 759.0 Tm (returnedAt  |  string \(date-time\) or null  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 751.0 Tm (notes  |  string or null  |  No) Tj ET
+BT /F2 10.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 739.0 Tm (AllocationTransfer) Tj ET
+BT /F2 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 722.0 Tm (Field  |  Type  |  Required) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 714.0 Tm (assigneeType  |  AssigneeType  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 706.0 Tm (assigneeId  |  string \(uuid\)  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 698.0 Tm (transferredAt  |  string \(date-time\) or null  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 690.0 Tm (expectedReturnAt  |  string \(date-time\) or null  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 682.0 Tm (notes  |  string or null  |  No) Tj ET
+BT /F2 10.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 670.0 Tm (ApprovalInput) Tj ET
+BT /F2 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 653.0 Tm (Field  |  Type  |  Required) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 645.0 Tm (start_date  |  string \(date\)  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 637.0 Tm (expiry_date  |  string \(date\)  |  Yes) Tj ET
+BT /F2 10.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 625.0 Tm (AssignmentInput) Tj ET
+BT /F2 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 608.0 Tm (Field  |  Type  |  Required) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 600.0 Tm (plan_id  |  string \(uuid\)  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 592.0 Tm (start_date  |  string \(date\)  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 584.0 Tm (expiry_date  |  string \(date\)  |  Yes) Tj ET
+BT /F2 10.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 572.0 Tm (AttendanceCheckIn) Tj ET
+BT /F2 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 555.0 Tm (Field  |  Type  |  Required) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 547.0 Tm (employeeId  |  string \(uuid\)  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 539.0 Tm (occurredAt  |  string \(date-time\) or null  |  No) Tj ET
+BT /F2 10.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 527.0 Tm (AttendanceCheckOut) Tj ET
+BT /F2 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 510.0 Tm (Field  |  Type  |  Required) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 502.0 Tm (employeeId  |  string \(uuid\)  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 494.0 Tm (occurredAt  |  string \(date-time\) or null  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 486.0 Tm (unpaidBreaks  |  array of AttendanceBreak  |  No) Tj ET
+BT /F2 10.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 474.0 Tm (AttendanceCorrectionDecision) Tj ET
+BT /F2 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 457.0 Tm (Field  |  Type  |  Required) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 449.0 Tm (decision  |  enum approve, reject  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 441.0 Tm (reason  |  string or null  |  No) Tj ET
+BT /F2 10.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 429.0 Tm (AttendanceCorrectionRequest) Tj ET
+BT /F2 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 412.0 Tm (Field  |  Type  |  Required) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 404.0 Tm (requestedCheckInAt  |  string \(date-time\) or null  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 396.0 Tm (requestedCheckOutAt  |  string \(date-time\) or null  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 388.0 Tm (reason  |  string  |  Yes) Tj ET
+BT /F2 10.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 376.0 Tm (AttendanceDecision) Tj ET
+BT /F2 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 359.0 Tm (Field  |  Type  |  Required) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 351.0 Tm (decision  |  enum approve, reject  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 343.0 Tm (reason  |  string or null  |  No) Tj ET
+BT /F2 10.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 331.0 Tm (AttendancePolicy) Tj ET
+BT /F2 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 314.0 Tm (Field  |  Type  |  Required) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 306.0 Tm (timezone  |  string  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 298.0 Tm (workingDays  |  array of enum 1, 2, 3, 4, 5, 6, 7  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 290.0 Tm (officeStart  |  string \(time\)  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 282.0 Tm (officeEnd  |  string \(time\)  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 274.0 Tm (lateGraceMinutes  |  integer  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 266.0 Tm (fullDayMinutes  |  integer  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 258.0 Tm (halfDayMinutes  |  integer  |  Yes) Tj ET
+BT /F2 10.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 246.0 Tm (ChangePasswordRequest) Tj ET
+BT /F2 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 229.0 Tm (Field  |  Type  |  Required) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 221.0 Tm (current_password  |  string \(password\)  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 213.0 Tm (new_password  |  string \(password\)  |  Yes) Tj ET
+BT /F2 10.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 201.0 Tm (CompanyRegistration) Tj ET
+BT /F2 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 184.0 Tm (Field  |  Type  |  Required) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 176.0 Tm (name  |  string  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 168.0 Tm (email  |  string \(email\)  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 160.0 Tm (phone  |  string  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 152.0 Tm (address  |  string  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 144.0 Tm (country  |  string  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 136.0 Tm (gst_number  |  string or null  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 128.0 Tm (admin  |  InitialAdmin  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 120.0 Tm (subscription  |  AssignmentInput  |  Yes) Tj ET
+BT /F2 10.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 108.0 Tm (CompanyUpdate) Tj ET
+BT /F2 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 91.0 Tm (Field  |  Type  |  Required) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 83.0 Tm (name  |  string or null  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 75.0 Tm (email  |  string \(email\) or null  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 67.0 Tm (phone  |  string or null  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 59.0 Tm (address  |  string or null  |  No) Tj ET
+BT /F1 8 Tf 0.4 0.46 0.52 rg 1 0 0 1 517 26 Tm (Page 5 of 12) Tj ET
+endstream
+endobj
+14 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 13 0 R >>
+endobj
+15 0 obj
+<< /Length 6574 >>
+stream
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 784.0 Tm (country  |  string or null  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 776.0 Tm (gst_number  |  string or null  |  No) Tj ET
+BT /F2 10.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 764.0 Tm (DelegationInput) Tj ET
+BT /F2 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 747.0 Tm (Field  |  Type  |  Required) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 739.0 Tm (enabled  |  boolean  |  Yes) Tj ET
+BT /F2 10.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 727.0 Tm (DepartmentAssignment) Tj ET
+BT /F2 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 710.0 Tm (Field  |  Type  |  Required) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 702.0 Tm (departmentId  |  string \(uuid\) or null  |  Yes) Tj ET
+BT /F2 10.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 690.0 Tm (DepartmentCreate) Tj ET
+BT /F2 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 673.0 Tm (Field  |  Type  |  Required) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 665.0 Tm (name  |  string  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 657.0 Tm (code  |  string or null  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 649.0 Tm (description  |  string or null  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 641.0 Tm (managerId  |  string \(uuid\) or null  |  No) Tj ET
+BT /F2 10.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 629.0 Tm (DepartmentManagerAssignment) Tj ET
+BT /F2 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 612.0 Tm (Field  |  Type  |  Required) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 604.0 Tm (managerId  |  string \(uuid\) or null  |  Yes) Tj ET
+BT /F2 10.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 592.0 Tm (DepartmentUpdate) Tj ET
+BT /F2 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 575.0 Tm (Field  |  Type  |  Required) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 567.0 Tm (name  |  string or null  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 559.0 Tm (code  |  string or null  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 551.0 Tm (description  |  string or null  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 543.0 Tm (managerId  |  string \(uuid\) or null  |  No) Tj ET
+BT /F2 10.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 531.0 Tm (DesignationUpdate) Tj ET
+BT /F2 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 514.0 Tm (Field  |  Type  |  Required) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 506.0 Tm (designation  |  string or null  |  Yes) Tj ET
+BT /F2 10.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 494.0 Tm (EmployeeCreate) Tj ET
+BT /F2 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 477.0 Tm (Field  |  Type  |  Required) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 469.0 Tm (employeeCode  |  string  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 461.0 Tm (firstName  |  string  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 453.0 Tm (lastName  |  string  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 445.0 Tm (email  |  string \(email\)  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 437.0 Tm (phone  |  string or null  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 429.0 Tm (designation  |  string or null  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 421.0 Tm (departmentId  |  string \(uuid\) or null  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 413.0 Tm (reportingManagerId  |  string \(uuid\) or null  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 405.0 Tm (employmentStatus  |  EmploymentStatus  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 397.0 Tm (employmentType  |  string or null  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 389.0 Tm (joiningDate  |  string \(date\) or null  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 381.0 Tm (address  |  string or null  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 373.0 Tm (notes  |  string or null  |  No) Tj ET
+BT /F2 10.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 361.0 Tm (EmployeeIds) Tj ET
+BT /F2 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 344.0 Tm (Field  |  Type  |  Required) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 336.0 Tm (employeeIds  |  array of string \(uuid\)  |  Yes) Tj ET
+BT /F2 10.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 324.0 Tm (EmployeeOnboarding) Tj ET
+BT /F2 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 307.0 Tm (Field  |  Type  |  Required) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 299.0 Tm (name  |  string  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 291.0 Tm (employee_id  |  string \(uuid\)  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 283.0 Tm (email  |  string \(email\)  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 275.0 Tm (role_ids  |  array of string \(uuid\)  |  Yes) Tj ET
+BT /F2 10.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 263.0 Tm (EmployeeUpdate) Tj ET
+BT /F2 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 246.0 Tm (Field  |  Type  |  Required) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 238.0 Tm (employeeCode  |  string or null  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 230.0 Tm (firstName  |  string or null  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 222.0 Tm (lastName  |  string or null  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 214.0 Tm (email  |  string \(email\) or null  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 206.0 Tm (phone  |  string or null  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 198.0 Tm (designation  |  string or null  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 190.0 Tm (departmentId  |  string \(uuid\) or null  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 182.0 Tm (reportingManagerId  |  string \(uuid\) or null  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 174.0 Tm (employmentStatus  |  EmploymentStatus or null  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 166.0 Tm (employmentType  |  string or null  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 158.0 Tm (joiningDate  |  string \(date\) or null  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 150.0 Tm (address  |  string or null  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 142.0 Tm (notes  |  string or null  |  No) Tj ET
+BT /F2 10.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 130.0 Tm (ForgotPasswordRequest) Tj ET
+BT /F2 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 113.0 Tm (Field  |  Type  |  Required) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 105.0 Tm (email  |  string \(email\)  |  Yes) Tj ET
+BT /F1 8 Tf 0.4 0.46 0.52 rg 1 0 0 1 517 26 Tm (Page 6 of 12) Tj ET
+endstream
+endobj
+16 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 15 0 R >>
+endobj
+17 0 obj
+<< /Length 6078 >>
+stream
+BT /F2 10.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 784.0 Tm (GrantReplacement) Tj ET
+BT /F2 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 767.0 Tm (Field  |  Type  |  Required) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 759.0 Tm (grants  |  array of GrantInput  |  Yes) Tj ET
+BT /F2 10.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 747.0 Tm (HolidayCreate) Tj ET
+BT /F2 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 730.0 Tm (Field  |  Type  |  Required) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 722.0 Tm (name  |  string  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 714.0 Tm (holidayDate  |  string \(date\)  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 706.0 Tm (description  |  string or null  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 698.0 Tm (departmentId  |  string \(uuid\) or null  |  No) Tj ET
+BT /F2 10.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 686.0 Tm (HolidayUpdate) Tj ET
+BT /F2 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 669.0 Tm (Field  |  Type  |  Required) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 661.0 Tm (name  |  string or null  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 653.0 Tm (holidayDate  |  string \(date\) or null  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 645.0 Tm (description  |  string or null  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 637.0 Tm (departmentId  |  string \(uuid\) or null  |  No) Tj ET
+BT /F2 10.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 625.0 Tm (LeaveCreate) Tj ET
+BT /F2 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 608.0 Tm (Field  |  Type  |  Required) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 600.0 Tm (employeeId  |  string \(uuid\)  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 592.0 Tm (leaveType  |  string  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 584.0 Tm (startDate  |  string \(date\)  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 576.0 Tm (endDate  |  string \(date\)  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 568.0 Tm (reason  |  string or null  |  No) Tj ET
+BT /F2 10.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 556.0 Tm (LeaveDecision) Tj ET
+BT /F2 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 539.0 Tm (Field  |  Type  |  Required) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 531.0 Tm (reason  |  string or null  |  No) Tj ET
+BT /F2 10.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 519.0 Tm (LoginRequest) Tj ET
+BT /F2 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 502.0 Tm (Field  |  Type  |  Required) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 494.0 Tm (email  |  string \(email\)  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 486.0 Tm (password  |  string \(password\)  |  Yes) Tj ET
+BT /F2 10.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 474.0 Tm (MFAEnrollmentRequest) Tj ET
+BT /F2 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 457.0 Tm (Field  |  Type  |  Required) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 449.0 Tm (challenge_id  |  string \(uuid\)  |  Yes) Tj ET
+BT /F2 10.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 437.0 Tm (MFAVerificationRequest) Tj ET
+BT /F2 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 420.0 Tm (Field  |  Type  |  Required) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 412.0 Tm (challenge_id  |  string \(uuid\)  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 404.0 Tm (code  |  string  |  Yes) Tj ET
+BT /F2 10.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 392.0 Tm (MailboxConfirmation) Tj ET
+BT /F2 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 375.0 Tm (Field  |  Type  |  Required) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 367.0 Tm (token  |  string \(password\)  |  Yes) Tj ET
+BT /F2 10.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 355.0 Tm (ManagerAssignment) Tj ET
+BT /F2 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 338.0 Tm (Field  |  Type  |  Required) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 330.0 Tm (reportingManagerId  |  string \(uuid\) or null  |  Yes) Tj ET
+BT /F2 10.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 318.0 Tm (ModuleCreate) Tj ET
+BT /F2 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 301.0 Tm (Field  |  Type  |  Required) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 293.0 Tm (code  |  string  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 285.0 Tm (name  |  string  |  Yes) Tj ET
+BT /F2 10.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 273.0 Tm (PasswordSetupRequest) Tj ET
+BT /F2 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 256.0 Tm (Field  |  Type  |  Required) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 248.0 Tm (token  |  string \(password\)  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 240.0 Tm (password  |  string \(password\)  |  Yes) Tj ET
+BT /F2 10.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 228.0 Tm (PayrollRejection) Tj ET
+BT /F2 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 211.0 Tm (Field  |  Type  |  Required) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 203.0 Tm (reason  |  string  |  Yes) Tj ET
+BT /F2 10.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 191.0 Tm (PayrollRunRequest) Tj ET
+BT /F2 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 174.0 Tm (Field  |  Type  |  Required) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 166.0 Tm (periodYear  |  integer  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 158.0 Tm (periodMonth  |  integer  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 150.0 Tm (employeeIds  |  array of string \(uuid\) or null  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 142.0 Tm (idempotencyKey  |  string or null  |  No) Tj ET
+BT /F2 10.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 130.0 Tm (PlanCreate) Tj ET
+BT /F2 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 113.0 Tm (Field  |  Type  |  Required) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 105.0 Tm (name  |  string  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 97.0 Tm (price  |  number or string or null  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 89.0 Tm (billing_cycle  |  string or null  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 81.0 Tm (module_ids  |  array of string \(uuid\)  |  No) Tj ET
+BT /F1 8 Tf 0.4 0.46 0.52 rg 1 0 0 1 517 26 Tm (Page 7 of 12) Tj ET
+endstream
+endobj
+18 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 17 0 R >>
+endobj
+19 0 obj
+<< /Length 7090 >>
+stream
+BT /F2 10.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 784.0 Tm (PlanUpdate) Tj ET
+BT /F2 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 767.0 Tm (Field  |  Type  |  Required) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 759.0 Tm (name  |  string or null  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 751.0 Tm (price  |  number or string or null  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 743.0 Tm (billing_cycle  |  string or null  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 735.0 Tm (module_ids  |  array of string \(uuid\)  |  No) Tj ET
+BT /F2 10.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 723.0 Tm (RefreshRequest) Tj ET
+BT /F2 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 706.0 Tm (Field  |  Type  |  Required) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 698.0 Tm (session_id  |  string \(uuid\)  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 690.0 Tm (user_id  |  string \(uuid\)  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 682.0 Tm (tenant_id  |  string \(uuid\) or null  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 674.0 Tm (refresh_token  |  string \(password\)  |  Yes) Tj ET
+BT /F2 10.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 662.0 Tm (ResetPasswordRequest) Tj ET
+BT /F2 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 645.0 Tm (Field  |  Type  |  Required) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 637.0 Tm (token  |  string \(password\)  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 629.0 Tm (password  |  string \(password\)  |  Yes) Tj ET
+BT /F2 10.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 617.0 Tm (ResourceCreate) Tj ET
+BT /F2 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 600.0 Tm (Field  |  Type  |  Required) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 592.0 Tm (assetTag  |  string  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 584.0 Tm (name  |  string  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 576.0 Tm (category  |  ResourceCategory  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 568.0 Tm (description  |  string or null  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 560.0 Tm (manufacturer  |  string or null  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 552.0 Tm (model  |  string or null  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 544.0 Tm (serialNumber  |  string or null  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 536.0 Tm (purchaseDate  |  string \(date\) or null  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 528.0 Tm (warrantyEndDate  |  string \(date\) or null  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 520.0 Tm (purchaseCost  |  number or string or null  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 512.0 Tm (currency  |  string  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 504.0 Tm (location  |  string or null  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 496.0 Tm (notes  |  string or null  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 488.0 Tm (initialStatus  |  ResourceStatus  |  No) Tj ET
+BT /F2 10.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 476.0 Tm (ResourceStatusUpdate) Tj ET
+BT /F2 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 459.0 Tm (Field  |  Type  |  Required) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 451.0 Tm (status  |  ResourceStatus  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 443.0 Tm (reason  |  string or null  |  No) Tj ET
+BT /F2 10.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 431.0 Tm (ResourceUpdate) Tj ET
+BT /F2 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 414.0 Tm (Field  |  Type  |  Required) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 406.0 Tm (assetTag  |  string or null  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 398.0 Tm (name  |  string or null  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 390.0 Tm (category  |  ResourceCategory or null  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 382.0 Tm (description  |  string or null  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 374.0 Tm (manufacturer  |  string or null  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 366.0 Tm (model  |  string or null  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 358.0 Tm (serialNumber  |  string or null  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 350.0 Tm (purchaseDate  |  string \(date\) or null  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 342.0 Tm (warrantyEndDate  |  string \(date\) or null  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 334.0 Tm (purchaseCost  |  number or string or null  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 326.0 Tm (currency  |  string or null  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 318.0 Tm (location  |  string or null  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 310.0 Tm (notes  |  string or null  |  No) Tj ET
+BT /F2 10.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 298.0 Tm (RoleAssignment) Tj ET
+BT /F2 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 281.0 Tm (Field  |  Type  |  Required) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 273.0 Tm (role_id  |  string \(uuid\) or null  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 265.0 Tm (role_ids  |  array of string \(uuid\) or null  |  No) Tj ET
+BT /F2 10.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 253.0 Tm (RoleName) Tj ET
+BT /F2 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 236.0 Tm (Field  |  Type  |  Required) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 228.0 Tm (name  |  string  |  Yes) Tj ET
+BT /F2 10.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 216.0 Tm (SalaryStructureCreate) Tj ET
+BT /F2 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 199.0 Tm (Field  |  Type  |  Required) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 191.0 Tm (employeeId  |  string \(uuid\)  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 183.0 Tm (currency  |  string  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 175.0 Tm (effectiveFrom  |  string \(date\)  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 167.0 Tm (components  |  array of SalaryComponent-Input  |  Yes) Tj ET
+BT /F2 10.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 155.0 Tm (SecurityPolicyPatch) Tj ET
+BT /F2 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 138.0 Tm (Field  |  Type  |  Required) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 130.0 Tm (password_min_length  |  integer or null  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 122.0 Tm (session_idle_minutes  |  integer or null  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 114.0 Tm (session_max_hours  |  integer or null  |  No) Tj ET
+BT /F2 10.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 102.0 Tm (StatusChange) Tj ET
+BT /F2 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 85.0 Tm (Field  |  Type  |  Required) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 77.0 Tm (employmentStatus  |  EmploymentStatus  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 69.0 Tm (reason  |  string or null  |  No) Tj ET
+BT /F1 8 Tf 0.4 0.46 0.52 rg 1 0 0 1 517 26 Tm (Page 8 of 12) Tj ET
+endstream
+endobj
+20 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 19 0 R >>
+endobj
+21 0 obj
+<< /Length 8081 >>
+stream
+BT /F2 10.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 784.0 Tm (TeamCreate) Tj ET
+BT /F2 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 767.0 Tm (Field  |  Type  |  Required) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 759.0 Tm (name  |  string  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 751.0 Tm (departmentId  |  string \(uuid\)  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 743.0 Tm (code  |  string or null  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 735.0 Tm (description  |  string or null  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 727.0 Tm (managerId  |  string \(uuid\) or null  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 719.0 Tm (status  |  string  |  No) Tj ET
+BT /F2 10.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 707.0 Tm (TeamUpdate) Tj ET
+BT /F2 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 690.0 Tm (Field  |  Type  |  Required) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 682.0 Tm (name  |  string or null  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 674.0 Tm (code  |  string or null  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 666.0 Tm (description  |  string or null  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 658.0 Tm (managerId  |  string \(uuid\) or null  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 650.0 Tm (status  |  string or null  |  No) Tj ET
+BT /F2 13.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 638.0 Tm (Declared response model index) Tj ET
+BT /F2 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 614.0 Tm (Model  |  Top-level fields) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 606.0 Tm (AuditPage  |  success, data, total, limit, offset) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 598.0 Tm (HRResponse_AttendancePolicy_  |  success, message, data) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 590.0 Tm (HRResponse_AttendanceRecord_  |  success, message, data) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 582.0 Tm (HRResponse_DepartmentRecord_  |  success, message, data) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 574.0 Tm (HRResponse_EmployeeRecord_  |  success, message, data) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 566.0 Tm (HRResponse_HRPage_AttendanceRecord__  |  success, message, data) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 558.0 Tm (HRResponse_HRPage_EmployeeRecord__  |  success, message, data) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 550.0 Tm (HRResponse_HRPage_LeaveRecord__  |  success, message, data) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 542.0 Tm (HRResponse_HRPage_TeamRecord__  |  success, message, data) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 534.0 Tm (HRResponse_HolidayRecord_  |  success, message, data) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 526.0 Tm (HRResponse_LeaveBalance_  |  success, message, data) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 518.0 Tm (HRResponse_LeaveRecord_  |  success, message, data) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 510.0 Tm (HRResponse_PayrollLine_  |  success, message, data) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 502.0 Tm (HRResponse_PayrollRecord_  |  success, message, data) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 494.0 Tm (HRResponse_SalaryStructureRecord_  |  success, message, data) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 486.0 Tm (HRResponse_TeamRecord_  |  success, message, data) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 478.0 Tm (HRResponse_Union_AttendancePolicy__NoneType__  |  success, message, data) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 470.0 Tm (HRResponse_dict_  |  success, message, data) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 462.0 Tm (HRResponse_dict_str__bool__  |  success, message, data) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 454.0 Tm (HRResponse_list_AllocationRecord__  |  success, message, data) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 446.0 Tm (HRResponse_list_DepartmentRecord__  |  success, message, data) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 438.0 Tm (HRResponse_list_EmployeeRecord__  |  success, message, data) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 430.0 Tm (HRResponse_list_HolidayRecord__  |  success, message, data) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 422.0 Tm (HRResponse_list_SalaryStructureRecord__  |  success, message, data) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 414.0 Tm (HRResponse_list_TeamRecord__  |  success, message, data) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 406.0 Tm (HRResponse_list_dict__  |  success, message, data) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 398.0 Tm (LoginResponse  |  next_step, challenge_id, access_token, refresh_token, token_type, expires_in) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 390.0 Tm (MFAEnrollmentResponse  |  challenge_id, provisioning_uri) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 382.0 Tm (ResourcesResponse_AllocationPage_  |  success, message, data) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 374.0 Tm (ResourcesResponse_AllocationRecord_  |  success, message, data) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 366.0 Tm (ResourcesResponse_ResourceAvailability_  |  success, message, data) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 358.0 Tm (ResourcesResponse_ResourcePage_  |  success, message, data) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 350.0 Tm (ResourcesResponse_ResourceRecord_  |  success, message, data) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 342.0 Tm (ResourcesResponse_list_AllocationRecord__  |  success, message, data) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 334.0 Tm (ResourcesResponse_list_AvailabilityEvent__  |  success, message, data) Tj ET
+BT /F2 13.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 322.0 Tm (Known handoff limits) Tj ET
+BT /F1 8.6 Tf 0.06 0.18 0.29 rg 1 0 0 1 50.0 298.0 Tm (- Running-server health, OpenAPI route presence and unauthenticated 401 were verified. Full automated suite) Tj ET
+BT /F1 8.6 Tf 0.06 0.18 0.29 rg 1 0 0 1 50.0 287.4 Tm (passed 213 tests, but authenticated live Resources lifecycle is still pending.) Tj ET
+BT /F1 8.6 Tf 0.06 0.18 0.29 rg 1 0 0 1 50.0 276.8 Tm (- The allocation event-notes visibility rule for ordinary users with explicit read grants is unresolved.) Tj ET
+BT /F1 8.6 Tf 0.06 0.18 0.29 rg 1 0 0 1 50.0 266.2 Tm (Frontend should not assume these notes are universally appropriate to display.) Tj ET
+BT /F1 8.6 Tf 0.06 0.18 0.29 rg 1 0 0 1 50.0 255.6 Tm (- In-memory data resets on restart and requires one worker. No database or unrelated business module has) Tj ET
+BT /F1 8.6 Tf 0.06 0.18 0.29 rg 1 0 0 1 50.0 245.0 Tm (been integrated.) Tj ET
+BT /F2 13.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 230.4 Tm (Nested request models) Tj ET
+BT /F1 8.6 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 206.4 Tm (These models are referenced by the body structures above. Read the entire parent and nested model before) Tj ET
+BT /F1 8.6 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 195.8 Tm (building a form.) Tj ET
+BT /F2 10.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 181.2 Tm (AssigneeType) Tj ET
+BT /F2 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 164.2 Tm (Field  |  Type  |  Required) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 156.2 Tm (See OpenAPI  |  Enum or generated type  |  ?) Tj ET
+BT /F2 10.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 144.2 Tm (AttendanceBreak) Tj ET
+BT /F2 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 127.2 Tm (Field  |  Type  |  Required) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 119.2 Tm (startAt  |  string \(date-time\)  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 111.2 Tm (endAt  |  string \(date-time\)  |  Yes) Tj ET
+BT /F2 10.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 99.2 Tm (DataScope) Tj ET
+BT /F2 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 82.2 Tm (Field  |  Type  |  Required) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 74.2 Tm (See OpenAPI  |  Enum or generated type  |  ?) Tj ET
+BT /F1 8 Tf 0.4 0.46 0.52 rg 1 0 0 1 517 26 Tm (Page 9 of 12) Tj ET
+endstream
+endobj
+22 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 21 0 R >>
+endobj
+23 0 obj
+<< /Length 9814 >>
+stream
+BT /F2 10.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 784.0 Tm (EmploymentStatus) Tj ET
+BT /F2 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 767.0 Tm (Field  |  Type  |  Required) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 759.0 Tm (See OpenAPI  |  Enum or generated type  |  ?) Tj ET
+BT /F2 10.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 747.0 Tm (GrantInput) Tj ET
+BT /F2 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 730.0 Tm (Field  |  Type  |  Required) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 722.0 Tm (permission_id  |  string \(uuid\)  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 714.0 Tm (scope  |  DataScope  |  Yes) Tj ET
+BT /F2 10.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 702.0 Tm (InitialAdmin) Tj ET
+BT /F2 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 685.0 Tm (Field  |  Type  |  Required) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 677.0 Tm (name  |  string  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 669.0 Tm (email  |  string \(email\)  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 661.0 Tm (phone  |  string or null  |  No) Tj ET
+BT /F2 10.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 649.0 Tm (ResourceCategory) Tj ET
+BT /F2 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 632.0 Tm (Field  |  Type  |  Required) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 624.0 Tm (See OpenAPI  |  Enum or generated type  |  ?) Tj ET
+BT /F2 10.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 612.0 Tm (ResourceStatus) Tj ET
+BT /F2 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 595.0 Tm (Field  |  Type  |  Required) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 587.0 Tm (See OpenAPI  |  Enum or generated type  |  ?) Tj ET
+BT /F2 10.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 575.0 Tm (SalaryComponent-Input) Tj ET
+BT /F2 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 558.0 Tm (Field  |  Type  |  Required) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 550.0 Tm (name  |  string  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 542.0 Tm (kind  |  string  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 534.0 Tm (amount  |  number or string  |  Yes) Tj ET
+BT /F2 13.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 522.0 Tm (Path and query parameters) Tj ET
+BT /F1 8.6 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 498.0 Tm (Parameters below are declared by OpenAPI. Query filters, counts, sorting and pagination must use these exact) Tj ET
+BT /F1 8.6 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 487.4 Tm (names.) Tj ET
+BT /F2 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 472.8 Tm (Method  |  Path  |  Parameter  |  Location  |  Type  |  Required) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 464.8 Tm (GET  |  /api/v1/companies  |  search  |  query  |  string or null  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 456.8 Tm (GET  |  /api/v1/companies  |  status  |  query  |  CompanyStatus or null  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 448.8 Tm (GET  |  /api/v1/companies  |  plan_id  |  query  |  string \(uuid\) or null  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 440.8 Tm (GET  |  /api/v1/companies/{company_id}  |  company_id  |  path  |  string \(uuid\)  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 432.8 Tm (PATCH  |  /api/v1/companies/{company_id}  |  company_id  |  path  |  string \(uuid\)  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 424.8 Tm (DELETE  |  /api/v1/companies/{company_id}  |  company_id  |  path  |  string \(uuid\)  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 416.8 Tm (PUT  |  /api/v1/companies/{company_id}/subscription  |  company_id  |  path  |  string \(uuid\)  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 408.8 Tm (POST  |  /api/v1/companies/{company_id}/activate  |  company_id  |  path  |  string \(uuid\)  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 400.8 Tm (POST  |  /api/v1/companies/{company_id}/deactivate  |  company_id  |  path  |  string \(uuid\)  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 392.8 Tm (POST  |  /api/v1/companies/{company_id}/invitation/resend  |  company_id  |  path  |  string \(uuid\)  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 384.8 Tm (PUT  |  /api/v1/companies/{company_id}/logo  |  company_id  |  path  |  string \(uuid\)  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 376.8 Tm (GET  |  /api/v1/companies/{company_id}/logo  |  company_id  |  path  |  string \(uuid\)  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 368.8 Tm (DELETE  |  /api/v1/companies/{company_id}/logo  |  company_id  |  path  |  string \(uuid\)  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 360.8 Tm (PATCH  |  /api/v1/subscription-plans/{plan_id}  |  plan_id  |  path  |  string \(uuid\)  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 352.8 Tm (GET  |  /api/v1/subscriptions/me/renewal-requests  |  status  |  query  |  enum pending, approved, rejected or) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 344.8 Tm (null  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 336.8 Tm (GET  |  /api/v1/subscriptions/me/renewal-requests  |  offset  |  query  |  integer  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 328.8 Tm (GET  |  /api/v1/subscriptions/me/renewal-requests  |  limit  |  query  |  integer  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 320.8 Tm (GET  |  /api/v1/subscriptions/me/renewal-requests/{request_id}  |  request_id  |  path  |  string \(uuid\)  |) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 312.8 Tm (Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 304.8 Tm (GET  |  /api/v1/subscriptions/renewal-requests  |  tenant_id  |  query  |  string \(uuid\) or null  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 296.8 Tm (GET  |  /api/v1/subscriptions/renewal-requests  |  status  |  query  |  enum pending, approved, rejected or) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 288.8 Tm (null  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 280.8 Tm (GET  |  /api/v1/subscriptions/renewal-requests  |  offset  |  query  |  integer  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 272.8 Tm (GET  |  /api/v1/subscriptions/renewal-requests  |  limit  |  query  |  integer  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 264.8 Tm (GET  |  /api/v1/subscriptions/renewal-requests/{request_id}  |  request_id  |  path  |  string \(uuid\)  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 256.8 Tm (POST  |  /api/v1/subscriptions/renewal-requests/{request_id}/approve  |  request_id  |  path  |  string \(uuid\)) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 248.8 Tm (|  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 240.8 Tm (POST  |  /api/v1/subscriptions/renewal-requests/{request_id}/reject  |  request_id  |  path  |  string \(uuid\)) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 232.8 Tm (|  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 224.8 Tm (GET  |  /api/v1/settings/roles/{role_id}  |  role_id  |  path  |  string \(uuid\)  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 216.8 Tm (PATCH  |  /api/v1/settings/roles/{role_id}  |  role_id  |  path  |  string \(uuid\)  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 208.8 Tm (DELETE  |  /api/v1/settings/roles/{role_id}  |  role_id  |  path  |  string \(uuid\)  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 200.8 Tm (GET  |  /api/v1/settings/roles/{role_id}/permissions  |  role_id  |  path  |  string \(uuid\)  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 192.8 Tm (PUT  |  /api/v1/settings/roles/{role_id}/permissions  |  role_id  |  path  |  string \(uuid\)  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 184.8 Tm (GET  |  /api/v1/settings/tenants/{tenant_id}/roles  |  tenant_id  |  path  |  string \(uuid\)  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 176.8 Tm (POST  |  /api/v1/settings/employee-accounts/{employee_id}/reactivate  |  employee_id  |  path  |  string) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 168.8 Tm (\(uuid\)  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 160.8 Tm (PUT  |  /api/v1/settings/users/{user_id}/role  |  user_id  |  path  |  string \(uuid\)  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 152.8 Tm (PUT  |  /api/v1/settings/tenants/{tenant_id}/users/{user_id}/role  |  tenant_id  |  path  |  string \(uuid\)  |) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 144.8 Tm (Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 136.8 Tm (PUT  |  /api/v1/settings/tenants/{tenant_id}/users/{user_id}/role  |  user_id  |  path  |  string \(uuid\)  |) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 128.8 Tm (Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 120.8 Tm (PUT  |  /api/v1/settings/users/{user_id}/role-assignment-authority  |  user_id  |  path  |  string \(uuid\)  |) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 112.8 Tm (Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 104.8 Tm (PUT  |  /api/v1/settings/users/{user_id}/employee-onboarding-authority  |  user_id  |  path  |  string \(uuid\)) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 96.8 Tm (|  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 88.8 Tm (GET  |  /api/v1/auth/sessions  |  limit  |  query  |  integer  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 80.8 Tm (GET  |  /api/v1/auth/sessions  |  offset  |  query  |  integer  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 72.8 Tm (DELETE  |  /api/v1/auth/sessions/{session_id}  |  session_id  |  path  |  string \(uuid\)  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 64.8 Tm (GET  |  /api/v1/settings/sessions  |  limit  |  query  |  integer  |  No) Tj ET
+BT /F1 8 Tf 0.4 0.46 0.52 rg 1 0 0 1 517 26 Tm (Page 10 of 12) Tj ET
+endstream
+endobj
+24 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 23 0 R >>
+endobj
+25 0 obj
+<< /Length 13312 >>
+stream
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 784.0 Tm (GET  |  /api/v1/settings/sessions  |  offset  |  query  |  integer  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 776.0 Tm (GET  |  /api/v1/settings/sessions  |  user_id  |  query  |  string \(uuid\) or null  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 768.0 Tm (DELETE  |  /api/v1/settings/sessions/{session_id}  |  session_id  |  path  |  string \(uuid\)  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 760.0 Tm (GET  |  /api/v1/audit/events  |  actor_id  |  query  |  string \(uuid\) or null  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 752.0 Tm (GET  |  /api/v1/audit/events  |  tenant_id  |  query  |  string \(uuid\) or null  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 744.0 Tm (GET  |  /api/v1/audit/events  |  module  |  query  |  string or null  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 736.0 Tm (GET  |  /api/v1/audit/events  |  feature  |  query  |  string or null  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 728.0 Tm (GET  |  /api/v1/audit/events  |  action  |  query  |  string or null  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 720.0 Tm (GET  |  /api/v1/audit/events  |  resource_type  |  query  |  string or null  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 712.0 Tm (GET  |  /api/v1/audit/events  |  resource_id  |  query  |  string \(uuid\) or null  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 704.0 Tm (GET  |  /api/v1/audit/events  |  outcome  |  query  |  enum success, failure or null  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 696.0 Tm (GET  |  /api/v1/audit/events  |  visibility  |  query  |  enum platform, tenant or null  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 688.0 Tm (GET  |  /api/v1/audit/events  |  start_at  |  query  |  string \(date-time\) or null  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 680.0 Tm (GET  |  /api/v1/audit/events  |  end_at  |  query  |  string \(date-time\) or null  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 672.0 Tm (GET  |  /api/v1/audit/events  |  sort  |  query  |  enum newest, oldest  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 664.0 Tm (GET  |  /api/v1/audit/events  |  offset  |  query  |  integer  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 656.0 Tm (GET  |  /api/v1/audit/events  |  limit  |  query  |  integer  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 648.0 Tm (GET  |  /api/v1/employees  |  search  |  query  |  string or null  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 640.0 Tm (GET  |  /api/v1/employees  |  departmentId  |  query  |  string \(uuid\) or null  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 632.0 Tm (GET  |  /api/v1/employees  |  employmentStatus  |  query  |  EmploymentStatus or null  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 624.0 Tm (GET  |  /api/v1/employees  |  page  |  query  |  integer  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 616.0 Tm (GET  |  /api/v1/employees  |  limit  |  query  |  integer  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 608.0 Tm (GET  |  /api/v1/employees  |  employmentType  |  query  |  string or null  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 600.0 Tm (GET  |  /api/v1/employees  |  designation  |  query  |  string or null  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 592.0 Tm (GET  |  /api/v1/employees  |  joiningFrom  |  query  |  string \(date\) or null  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 584.0 Tm (GET  |  /api/v1/employees  |  joiningTo  |  query  |  string \(date\) or null  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 576.0 Tm (GET  |  /api/v1/employees  |  sortBy  |  query  |  enum lastName, firstName, employeeCode, joiningDate,) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 568.0 Tm (designation  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 560.0 Tm (GET  |  /api/v1/employees  |  sortOrder  |  query  |  enum asc, desc  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 552.0 Tm (GET  |  /api/v1/employees/{employee_id}  |  employee_id  |  path  |  string \(uuid\)  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 544.0 Tm (PATCH  |  /api/v1/employees/{employee_id}  |  employee_id  |  path  |  string \(uuid\)  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 536.0 Tm (DELETE  |  /api/v1/employees/{employee_id}  |  employee_id  |  path  |  string \(uuid\)  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 528.0 Tm (GET  |  /api/v1/employees/{employee_id}/resources  |  employee_id  |  path  |  string \(uuid\)  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 520.0 Tm (PATCH  |  /api/v1/employees/{employee_id}/status  |  employee_id  |  path  |  string \(uuid\)  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 512.0 Tm (PATCH  |  /api/v1/employees/{employee_id}/department  |  employee_id  |  path  |  string \(uuid\)  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 504.0 Tm (PATCH  |  /api/v1/employees/{employee_id}/reporting-manager  |  employee_id  |  path  |  string \(uuid\)  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 496.0 Tm (PATCH  |  /api/v1/employees/{employee_id}/designation  |  employee_id  |  path  |  string \(uuid\)  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 488.0 Tm (GET  |  /api/v1/departments/{department_id}  |  department_id  |  path  |  string \(uuid\)  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 480.0 Tm (PATCH  |  /api/v1/departments/{department_id}  |  department_id  |  path  |  string \(uuid\)  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 472.0 Tm (DELETE  |  /api/v1/departments/{department_id}  |  department_id  |  path  |  string \(uuid\)  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 464.0 Tm (PATCH  |  /api/v1/departments/{department_id}/manager  |  department_id  |  path  |  string \(uuid\)  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 456.0 Tm (GET  |  /api/v1/departments/{department_id}/teams  |  department_id  |  path  |  string \(uuid\)  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 448.0 Tm (GET  |  /api/v1/teams  |  departmentId  |  query  |  string \(uuid\) or null  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 440.0 Tm (GET  |  /api/v1/teams  |  status  |  query  |  enum Active, Inactive or null  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 432.0 Tm (GET  |  /api/v1/teams  |  search  |  query  |  string or null  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 424.0 Tm (GET  |  /api/v1/teams  |  page  |  query  |  integer  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 416.0 Tm (GET  |  /api/v1/teams  |  limit  |  query  |  integer  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 408.0 Tm (GET  |  /api/v1/teams/{team_id}  |  team_id  |  path  |  string \(uuid\)  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 400.0 Tm (PATCH  |  /api/v1/teams/{team_id}  |  team_id  |  path  |  string \(uuid\)  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 392.0 Tm (DELETE  |  /api/v1/teams/{team_id}  |  team_id  |  path  |  string \(uuid\)  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 384.0 Tm (GET  |  /api/v1/departments/{department_id}/employees  |  department_id  |  path  |  string \(uuid\)  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 376.0 Tm (GET  |  /api/v1/teams/{team_id}/employees  |  team_id  |  path  |  string \(uuid\)  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 368.0 Tm (POST  |  /api/v1/teams/{team_id}/employees  |  team_id  |  path  |  string \(uuid\)  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 360.0 Tm (DELETE  |  /api/v1/teams/{team_id}/employees/{employee_id}  |  team_id  |  path  |  string \(uuid\)  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 352.0 Tm (DELETE  |  /api/v1/teams/{team_id}/employees/{employee_id}  |  employee_id  |  path  |  string \(uuid\)  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 344.0 Tm (POST  |  /api/v1/employees/{employee_id}/mailbox-verification  |  employee_id  |  path  |  string \(uuid\)  |) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 336.0 Tm (Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 328.0 Tm (DELETE  |  /api/v1/employees/{employee_id}/mailbox-verification  |  employee_id  |  path  |  string \(uuid\)  |) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 320.0 Tm (Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 312.0 Tm (GET  |  /api/v1/attendance/pending-approval  |  employeeId  |  query  |  string \(uuid\) or null  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 304.0 Tm (GET  |  /api/v1/attendance/pending-approval  |  page  |  query  |  integer  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 296.0 Tm (GET  |  /api/v1/attendance/pending-approval  |  limit  |  query  |  integer  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 288.0 Tm (GET  |  /api/v1/attendance  |  employeeId  |  query  |  string \(uuid\) or null  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 280.0 Tm (GET  |  /api/v1/attendance  |  fromDate  |  query  |  string \(date\) or null  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 272.0 Tm (GET  |  /api/v1/attendance  |  toDate  |  query  |  string \(date\) or null  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 264.0 Tm (GET  |  /api/v1/attendance  |  page  |  query  |  integer  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 256.0 Tm (GET  |  /api/v1/attendance  |  limit  |  query  |  integer  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 248.0 Tm (GET  |  /api/v1/attendance/monthly-summary  |  employeeId  |  query  |  string \(uuid\)  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 240.0 Tm (GET  |  /api/v1/attendance/monthly-summary  |  year  |  query  |  integer  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 232.0 Tm (GET  |  /api/v1/attendance/monthly-summary  |  month  |  query  |  integer  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 224.0 Tm (GET  |  /api/v1/attendance/reports  |  employeeId  |  query  |  string \(uuid\) or null  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 216.0 Tm (GET  |  /api/v1/attendance/reports  |  fromDate  |  query  |  string \(date\) or null  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 208.0 Tm (GET  |  /api/v1/attendance/reports  |  toDate  |  query  |  string \(date\) or null  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 200.0 Tm (GET  |  /api/v1/attendance/reports  |  page  |  query  |  integer  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 192.0 Tm (GET  |  /api/v1/attendance/reports  |  limit  |  query  |  integer  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 184.0 Tm (GET  |  /api/v1/attendance/{attendance_id}  |  attendance_id  |  path  |  string \(uuid\)  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 176.0 Tm (PATCH  |  /api/v1/attendance/{attendance_id}/decision  |  attendance_id  |  path  |  string \(uuid\)  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 168.0 Tm (POST  |  /api/v1/attendance/{attendance_id}/correction-request  |  attendance_id  |  path  |  string \(uuid\)  |) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 160.0 Tm (Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 152.0 Tm (PATCH  |  /api/v1/attendance/{attendance_id}/approve-correction  |  attendance_id  |  path  |  string \(uuid\)) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 144.0 Tm (|  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 136.0 Tm (GET  |  /api/v1/leaves  |  employeeId  |  query  |  string \(uuid\) or null  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 128.0 Tm (GET  |  /api/v1/leaves  |  statusFilter  |  query  |  LeaveStatus or null  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 120.0 Tm (GET  |  /api/v1/leaves  |  fromDate  |  query  |  string \(date\) or null  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 112.0 Tm (GET  |  /api/v1/leaves  |  toDate  |  query  |  string \(date\) or null  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 104.0 Tm (GET  |  /api/v1/leaves  |  page  |  query  |  integer  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 96.0 Tm (GET  |  /api/v1/leaves  |  limit  |  query  |  integer  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 88.0 Tm (GET  |  /api/v1/leaves/balance/{employee_id}  |  employee_id  |  path  |  string \(uuid\)  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 80.0 Tm (GET  |  /api/v1/leaves/balance/{employee_id}  |  leaveType  |  query  |  string  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 72.0 Tm (GET  |  /api/v1/leaves/reports  |  year  |  query  |  integer or null  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 64.0 Tm (GET  |  /api/v1/leaves/reports  |  employeeId  |  query  |  string \(uuid\) or null  |  No) Tj ET
+BT /F1 8 Tf 0.4 0.46 0.52 rg 1 0 0 1 517 26 Tm (Page 11 of 12) Tj ET
+endstream
+endobj
+26 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 25 0 R >>
+endobj
+27 0 obj
+<< /Length 8949 >>
+stream
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 784.0 Tm (GET  |  /api/v1/leaves/{leave_id}  |  leave_id  |  path  |  string \(uuid\)  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 776.0 Tm (PATCH  |  /api/v1/leaves/{leave_id}/approve  |  leave_id  |  path  |  string \(uuid\)  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 768.0 Tm (PATCH  |  /api/v1/leaves/{leave_id}/reject  |  leave_id  |  path  |  string \(uuid\)  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 760.0 Tm (POST  |  /api/v1/leaves/{leave_id}/cancel  |  leave_id  |  path  |  string \(uuid\)  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 752.0 Tm (GET  |  /api/v1/holiday-calendar  |  year  |  query  |  integer or null  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 744.0 Tm (GET  |  /api/v1/holiday-calendar  |  departmentId  |  query  |  string \(uuid\) or null  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 736.0 Tm (PATCH  |  /api/v1/holiday-calendar/{holiday_id}  |  holiday_id  |  path  |  string \(uuid\)  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 728.0 Tm (DELETE  |  /api/v1/holiday-calendar/{holiday_id}  |  holiday_id  |  path  |  string \(uuid\)  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 720.0 Tm (GET  |  /api/v1/payroll/salary-structures  |  employeeId  |  query  |  string \(uuid\) or null  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 712.0 Tm (PATCH  |  /api/v1/payroll/salary-structures/{structure_id}  |  structure_id  |  path  |  string \(uuid\)  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 704.0 Tm (PATCH  |  /api/v1/payroll/{payroll_id}/submit-approval  |  payroll_id  |  path  |  string \(uuid\)  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 696.0 Tm (PATCH  |  /api/v1/payroll/{payroll_id}/approve  |  payroll_id  |  path  |  string \(uuid\)  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 688.0 Tm (PATCH  |  /api/v1/payroll/{payroll_id}/reject  |  payroll_id  |  path  |  string \(uuid\)  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 680.0 Tm (PATCH  |  /api/v1/payroll/{payroll_id}/finalize  |  payroll_id  |  path  |  string \(uuid\)  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 672.0 Tm (GET  |  /api/v1/payroll/{payroll_id}/payslip  |  payroll_id  |  path  |  string \(uuid\)  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 664.0 Tm (GET  |  /api/v1/payroll/{payroll_id}/payslip  |  employeeId  |  query  |  string \(uuid\)  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 656.0 Tm (GET  |  /api/v1/payroll/reports  |  year  |  query  |  integer or null  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 648.0 Tm (GET  |  /api/v1/payroll/reports  |  month  |  query  |  integer or null  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 640.0 Tm (GET  |  /api/v1/payroll/reports  |  employeeId  |  query  |  string \(uuid\) or null  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 632.0 Tm (GET  |  /api/v1/resources  |  search  |  query  |  string or null  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 624.0 Tm (GET  |  /api/v1/resources  |  category  |  query  |  ResourceCategory or null  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 616.0 Tm (GET  |  /api/v1/resources  |  status  |  query  |  ResourceStatus or null  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 608.0 Tm (GET  |  /api/v1/resources  |  location  |  query  |  string or null  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 600.0 Tm (GET  |  /api/v1/resources  |  includeArchived  |  query  |  boolean  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 592.0 Tm (GET  |  /api/v1/resources  |  sortBy  |  query  |  string  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 584.0 Tm (GET  |  /api/v1/resources  |  sortOrder  |  query  |  string  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 576.0 Tm (GET  |  /api/v1/resources  |  page  |  query  |  integer  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 568.0 Tm (GET  |  /api/v1/resources  |  limit  |  query  |  integer  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 560.0 Tm (GET  |  /api/v1/resources/{resource_id}  |  resource_id  |  path  |  string \(uuid\)  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 552.0 Tm (PATCH  |  /api/v1/resources/{resource_id}  |  resource_id  |  path  |  string \(uuid\)  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 544.0 Tm (DELETE  |  /api/v1/resources/{resource_id}  |  resource_id  |  path  |  string \(uuid\)  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 536.0 Tm (GET  |  /api/v1/resources/{resource_id}/availability  |  resource_id  |  path  |  string \(uuid\)  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 528.0 Tm (PATCH  |  /api/v1/resources/{resource_id}/availability  |  resource_id  |  path  |  string \(uuid\)  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 520.0 Tm (GET  |  /api/v1/resources/{resource_id}/availability/history  |  resource_id  |  path  |  string \(uuid\)  |) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 512.0 Tm (Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 504.0 Tm (POST  |  /api/v1/resources/{resource_id}/allocations  |  resource_id  |  path  |  string \(uuid\)  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 496.0 Tm (GET  |  /api/v1/resources/{resource_id}/allocations  |  resource_id  |  path  |  string \(uuid\)  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 488.0 Tm (GET  |  /api/v1/allocations  |  resourceId  |  query  |  string \(uuid\) or null  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 480.0 Tm (GET  |  /api/v1/allocations  |  assigneeType  |  query  |  AssigneeType or null  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 472.0 Tm (GET  |  /api/v1/allocations  |  assigneeId  |  query  |  string \(uuid\) or null  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 464.0 Tm (GET  |  /api/v1/allocations  |  status  |  query  |  AllocationStatus or null  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 456.0 Tm (GET  |  /api/v1/allocations  |  sortOrder  |  query  |  string  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 448.0 Tm (GET  |  /api/v1/allocations  |  page  |  query  |  integer  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 440.0 Tm (GET  |  /api/v1/allocations  |  limit  |  query  |  integer  |  No) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 432.0 Tm (GET  |  /api/v1/allocations/{allocation_id}  |  allocation_id  |  path  |  string \(uuid\)  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 424.0 Tm (POST  |  /api/v1/allocations/{allocation_id}/return  |  allocation_id  |  path  |  string \(uuid\)  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 416.0 Tm (POST  |  /api/v1/allocations/{allocation_id}/transfer  |  allocation_id  |  path  |  string \(uuid\)  |  Yes) Tj ET
+BT /F1 7.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 48.0 408.0 Tm (POST  |  /api/v1/allocations/{allocation_id}/reallocate  |  allocation_id  |  path  |  string \(uuid\)  |  Yes) Tj ET
+BT /F2 13.0 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 396.0 Tm (Response examples and implementation notes) Tj ET
+BT /F1 8.6 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 372.0 Tm (Authentication login and MFA verification return the LoginResponse fields: next_step, challenge_id,) Tj ET
+BT /F1 8.6 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 361.4 Tm (access_token, refresh_token, token_type and expires_in. During MFA challenge, access_token and refresh_token) Tj ET
+BT /F1 8.6 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 350.8 Tm (are null. Do not call protected business APIs until MFA verification has issued an access token.) Tj ET
+BT /F1 8.6 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 340.2 Tm (Company/Admin/HR/Resources business responses generally use success=true and data containing a record, array) Tj ET
+BT /F1 8.6 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 329.6 Tm (or page. The exact fields are in the declared response model index or the operation's Swagger example. Do) Tj ET
+BT /F1 8.6 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 319.0 Tm (not use one global response decoder for Auth, binary logo, and HTTP 204 operations.) Tj ET
+BT /F1 8.6 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 308.4 Tm (Do not hardcode user role -> action mappings in the frontend. The backend can change tenant role grants on) Tj ET
+BT /F1 8.6 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 297.8 Tm (the next request. A separate effective-access discovery contract is needed for exact action-level menu) Tj ET
+BT /F1 8.6 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 287.2 Tm (visibility; until then use module entitlements for top-level business tabs and handle action-level 403) Tj ET
+BT /F1 8.6 Tf 0.06 0.18 0.29 rg 1 0 0 1 44.0 276.6 Tm (cleanly.) Tj ET
+BT /F1 8 Tf 0.4 0.46 0.52 rg 1 0 0 1 517 26 Tm (Page 12 of 12) Tj ET
+endstream
+endobj
+28 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 27 0 R >>
+endobj
+xref
+0 29
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000198 00000 n 
+0000000295 00000 n 
+0000000397 00000 n 
+0000009020 00000 n 
+0000009156 00000 n 
+0000020137 00000 n 
+0000020273 00000 n 
+0000031525 00000 n 
+0000031662 00000 n 
+0000041880 00000 n 
+0000042018 00000 n 
+0000048936 00000 n 
+0000049074 00000 n 
+0000055700 00000 n 
+0000055838 00000 n 
+0000061968 00000 n 
+0000062106 00000 n 
+0000069248 00000 n 
+0000069386 00000 n 
+0000077519 00000 n 
+0000077657 00000 n 
+0000087523 00000 n 
+0000087661 00000 n 
+0000101026 00000 n 
+0000101164 00000 n 
+0000110165 00000 n 
+trailer
+<< /Size 29 /Root 1 0 R >>
+startxref
+110303
+%%EOF

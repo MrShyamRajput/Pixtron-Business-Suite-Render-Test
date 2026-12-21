@@ -1,0 +1,13 @@
+{
+    "version":  "0.2.0",
+    "configurations":  [
+                           {
+                               "name":  "Attach to running Pixtron backend",
+                               "type":  "debugpy",
+                               "request":  "attach",
+                               "processId":  33496,
+                               "justMyCode":  true,
+                               "redirectOutput":  false
+                           }
+                       ]
+}

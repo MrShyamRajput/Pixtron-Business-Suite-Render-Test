@@ -1,0 +1,48 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  body {
+    font-family: 'Ubuntu', sans-serif;
+  }
+
+  html.dark body {
+    background-color: #0f172a;
+    color: #e2e8f0;
+  }
+
+  html.dark main {
+    background-color: #0f172a !important;
+  }
+
+  html.dark main .bg-\[\#FFFFFF\],
+  html.dark main .bg-white,
+  html.dark main .bg-\[\#F3F3F3\] {
+    background-color: #1e293b !important;
+    color: #e2e8f0 !important;
+  }
+
+  html.dark main .bg-\[\#F4F6F9\],
+  html.dark main .bg-\[\#F1F3F6\] {
+    background-color: #0f172a !important;
+  }
+
+  html.dark main .border-\[\#DDDBDA\],
+  html.dark main .border-\[\#D4D4D4\],
+  html.dark main .border-\[\#DDE3EA\],
+  html.dark main .border-\[\#C9C9C9\] {
+    border-color: #334155 !important;
+  }
+
+  html.dark main .text-\[\#003985\],
+  html.dark main .text-\[\#0B2A4A\],
+  html.dark main .text-\[\#3E3E3C\],
+  html.dark main .text-\[\#444444\] {
+    color: #e2e8f0 !important;
+  }
+
+  html.dark main .text-\[\#5C5C5C\],
+  html.dark main .text-\[\#5E6E82\] {
+    color: #94a3b8 !important;
+  }
+}

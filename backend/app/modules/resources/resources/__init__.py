@@ -1,0 +1,1 @@
+"""Resource inventory submodule."""
