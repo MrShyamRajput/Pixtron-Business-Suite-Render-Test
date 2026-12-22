@@ -3,9 +3,13 @@ from dataclasses import dataclass, field
 from datetime import datetime, UTC
 from email.headerregistry import Address
 from email.message import EmailMessage as SMTPMessage
+from html import escape as html_escape
+import json
 import smtplib
 import ssl
 from threading import RLock
+from urllib.error import HTTPError, URLError
+from urllib.request import Request, urlopen
 
 from app.core.config import Settings
 
@@ -138,7 +142,64 @@ class SMTPEmailService(EmailService):
                     pass
 
 
+class BrevoEmailService(EmailService):
+    API_URL = "https://api.brevo.com/v3/smtp/email"
+
+    def __init__(self, settings: Settings):
+        self.settings = settings
+        self.api_key = settings.BREVO_API_KEY.get_secret_value().strip()
+        try:
+            self.sender = Address(
+                display_name=settings.BREVO_SENDER_NAME,
+                addr_spec=settings.BREVO_SENDER_EMAIL,
+            )
+        except (ValueError, IndexError):
+            raise RuntimeError("Brevo sender address is missing or invalid") from None
+        if not self.api_key:
+            raise RuntimeError("Brevo API key is required")
+
+    def setup_link(self, token: str) -> str:
+        return f"{str(self.settings.EMAIL_LINK_BASE_URL).rstrip('/')}{super().setup_link(token)}"
+
+    def reset_body(self, token: str, reset_path: str) -> str:
+        return (
+            f"Password reset link: {self.setup_link(token)}\n"
+            f"Use the token from the link in the request body for POST {reset_path}."
+        )
+
+    def send(self, recipient: str, subject: str, body: str) -> None:
+        try:
+            to = Address(addr_spec=recipient).addr_spec
+            payload = json.dumps({
+                "sender": {
+                    "email": self.sender.addr_spec,
+                    "name": self.settings.BREVO_SENDER_NAME,
+                },
+                "to": [{"email": to}],
+                "subject": subject,
+                "htmlContent": f"<pre>{html_escape(body)}</pre>",
+                "textContent": body,
+            }).encode("utf-8")
+            request = Request(
+                self.API_URL,
+                data=payload,
+                headers={
+                    "api-key": self.api_key,
+                    "accept": "application/json",
+                    "content-type": "application/json",
+                },
+                method="POST",
+            )
+            with urlopen(request, timeout=10, context=ssl.create_default_context()) as response:
+                if not 200 <= response.status < 300:
+                    raise EmailDeliveryError("Email delivery failed")
+        except (HTTPError, URLError, OSError, TimeoutError, ValueError):
+            raise EmailDeliveryError("Email delivery failed") from None
+
+
 def create_email_service(settings: Settings) -> EmailService:
     if settings.EMAIL_BACKEND == "smtp":
         return SMTPEmailService(settings)
+    if settings.EMAIL_BACKEND == "brevo":
+        return BrevoEmailService(settings)
     return MockEmailService()

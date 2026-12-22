@@ -48,7 +48,10 @@ class Settings(BaseSettings):
     PASSWORD_RESET_IP_LIMIT: PositiveInt = 5
     PASSWORD_CHANGE_USER_LIMIT: PositiveInt = 5
 
-    EMAIL_BACKEND: Literal["mock", "smtp"] = "mock"
+    EMAIL_BACKEND: Literal["mock", "smtp", "brevo"] = "mock"
+    BREVO_API_KEY: SecretStr = SecretStr("")
+    BREVO_SENDER_EMAIL: str = Field(default="", repr=False)
+    BREVO_SENDER_NAME: str = "Pixtron Business Suite"
     SMTP_HOST: str = "smtp.gmail.com"
     SMTP_PORT: int = Field(default=587, ge=1, le=65535)
     SMTP_USERNAME: SecretStr = SecretStr("")
