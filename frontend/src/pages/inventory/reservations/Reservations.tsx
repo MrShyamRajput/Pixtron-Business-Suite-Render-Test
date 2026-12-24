@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import { BookmarkCheck, Plus, RefreshCw, X } from 'lucide-react';
-import { api, apiAll, type Envelope, post, requestKey } from '../api';
+import { api, apiAll, post, requestKey } from '../api';
 import { useProductsStore } from '../products/productsStore';
 
 type WarehouseOption = { id: string; name: string };

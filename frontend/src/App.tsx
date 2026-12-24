@@ -287,17 +287,17 @@ export function App() {
       case 'Summary':
         return <Summary />;
       case 'Overview':
-        return <PlanningOverview apiMode={API_AUTH_ENABLED} />;
+        return <PlanningOverview />;
       case 'Customization':
-        return <Customization apiMode={API_AUTH_ENABLED} />;
+        return <Customization />;
       case 'Requirements':
-        return <Requirements apiMode={API_AUTH_ENABLED} />;
+        return <Requirements />;
       case 'Schedule':
-        return <Schedule apiMode={API_AUTH_ENABLED} />;
+        return <Schedule />;
       case 'Daily Work':
-        return <DailyWork apiMode={API_AUTH_ENABLED} />;
+        return <DailyWork />;
       case 'Completion':
-        return <Completion apiMode={API_AUTH_ENABLED} />;
+        return <Completion />;
       case 'Purchase Requisition (PR)':
       case 'Purchase Requisition':
         return <PurchaseRequisition />;
