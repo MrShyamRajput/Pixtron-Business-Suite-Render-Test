@@ -31,6 +31,12 @@ from app.modules.hr.repository import HRRepository
 from app.modules.hr.router import router as hr_router
 from app.modules.resources.router import router as resources_router
 from app.modules.crm.router import router as crm_router
+from app.modules.planning.repository import InMemoryPlanningBackend
+from app.modules.planning.router import create_planning_router
+from app.modules.projects.repository import InMemoryProjectsBackend
+from app.modules.projects.router import create_projects_router
+from app.modules.inventory.host import create_host_inventory_router
+from app.modules.inventory.repository import InMemoryInventoryBackend
 from app.modules.resources.repository import ResourcesRepository
 from app.modules.settings.catalog import default_registry
 from app.modules.settings.repositories import InMemoryRoleRepository
@@ -85,6 +91,9 @@ async def lifespan(app: FastAPI):
     app.state.audit_service = InMemoryAuditService()
     app.state.hr_repository = HRRepository()
     app.state.resources_repository = ResourcesRepository()
+    app.state.planning_repository = InMemoryPlanningBackend()
+    app.state.projects_repository = InMemoryProjectsBackend()
+    app.state.inventory_repository = InMemoryInventoryBackend()
     app.state.mailbox_verification = MailboxVerification(
         app.state.hr_repository, repository, app.state.action_token_repository,
         app.state.password_rate_limits, app.state.email_service,
@@ -104,7 +113,7 @@ async def lifespan(app: FastAPI):
     )
 
     app.state.subscription_service = SubscriptionService(InMemoryPlanRepository())
-    for code, name in (("crm", "CRM"), ("hr", "HR"), ("resources", "Resources")):
+    for code, name in (("crm", "CRM"), ("hr", "HR"), ("resources", "Resources"), ("planning", "Planning"), ("projects", "Projects"), ("inventory", "Inventory")):
         app.state.subscription_service.create_module(code, name)
     app.state.company_service = CompanyService(
         InMemoryCompanyRepository(),
@@ -156,6 +165,9 @@ app.include_router(audit_router, prefix=settings.API_V1_PREFIX)
 app.include_router(hr_router, prefix=settings.API_V1_PREFIX)
 app.include_router(resources_router, prefix=settings.API_V1_PREFIX)
 app.include_router(crm_router, prefix=settings.API_V1_PREFIX)
+app.include_router(create_planning_router(), prefix=settings.API_V1_PREFIX)
+app.include_router(create_projects_router(), prefix=settings.API_V1_PREFIX)
+app.include_router(create_host_inventory_router())
 
 if settings.APP_ENV == "development" and settings.DEV_TESTING_DASHBOARD:
     app.include_router(dev_testing_router)

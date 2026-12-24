@@ -13,6 +13,9 @@ from app.modules.auth.session_repository import SessionRepository
 from app.modules.hr.catalog import HR_DEFAULTS
 from app.modules.resources.catalog import RESOURCE_DEFAULTS
 from app.modules.crm.catalog import CRM_DEFAULTS
+from app.modules.planning.catalog import PLANNING_DEFAULTS
+from app.modules.projects.catalog import PROJECTS_DEFAULTS
+from app.modules.inventory.catalog import INVENTORY_DEFAULTS
 from app.modules.settings.catalog import DEFAULT_KEYS
 from app.modules.settings.hr import HRDirectory
 from app.modules.settings.models import DataScope
@@ -79,6 +82,21 @@ class SettingsService:
             definition.id: scope
             for (feature, action), scope in CRM_DEFAULTS.get(code, {}).items()
             if (definition := self.permissions.get(("crm", feature, action))) is not None
+        })
+        grants.update({
+            definition.id: scope
+            for (feature, action), scope in PLANNING_DEFAULTS.get(code, {}).items()
+            if (definition := self.permissions.get(("planning", feature, action))) is not None
+        })
+        grants.update({
+            definition.id: scope
+            for (feature, action), scope in PROJECTS_DEFAULTS.get(code, {}).items()
+            if (definition := self.permissions.get(("projects", feature, action))) is not None
+        })
+        grants.update({
+            definition.id: scope
+            for (feature, action), scope in INVENTORY_DEFAULTS.get(code, {}).items()
+            if (definition := self.permissions.get(("inventory", feature, action))) is not None
         })
         return grants
 

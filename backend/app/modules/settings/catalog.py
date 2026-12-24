@@ -4,6 +4,9 @@ from app.modules.auth.enums import UserRole
 from app.modules.hr.catalog import HR_SCOPES
 from app.modules.resources.catalog import RESOURCE_ACTIONS
 from app.modules.crm.catalog import CRM_ACTIONS
+from app.modules.planning.catalog import PLANNING_ACTIONS
+from app.modules.projects.catalog import PROJECT_ACTIONS
+from app.modules.inventory.catalog import INVENTORY_ACTIONS
 from app.modules.settings.models import DataScope, PermissionDefinition
 from app.modules.settings.repositories import InMemoryPermissionRegistry
 
@@ -68,5 +71,23 @@ def default_registry() -> InMemoryPermissionRegistry:
             id=uuid5(NAMESPACE_URL, f"pixtron/permission/crm/{feature}/{action}"),
             module="crm", feature=feature, action=action,
             scopes=frozenset({DataScope.COMPANY}),
+        ))
+    for feature, action in sorted(PLANNING_ACTIONS):
+        registry.register(PermissionDefinition(
+            id=uuid5(NAMESPACE_URL, f"pixtron/permission/planning/{feature}/{action}"),
+            module="planning", feature=feature, action=action,
+            scopes=frozenset({DataScope.COMPANY}), requires_module=True,
+        ))
+    for feature, action in sorted(PROJECT_ACTIONS):
+        registry.register(PermissionDefinition(
+            id=uuid5(NAMESPACE_URL, f"pixtron/permission/projects/{feature}/{action}"),
+            module="projects", feature=feature, action=action,
+            scopes=frozenset({DataScope.COMPANY}), requires_module=True,
+        ))
+    for feature, action in sorted(INVENTORY_ACTIONS):
+        registry.register(PermissionDefinition(
+            id=uuid5(NAMESPACE_URL, f"pixtron/permission/inventory/{feature}/{action}"),
+            module="inventory", feature=feature, action=action,
+            scopes=frozenset({DataScope.COMPANY}), requires_module=True,
         ))
     return registry

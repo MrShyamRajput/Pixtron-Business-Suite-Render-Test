@@ -47,7 +47,9 @@ def test_registry_plan_validation_and_audit(platform):
     assert reports["code"] == "reports"
     registered = client.get(REGISTRY, headers=admin).json()["data"]
     assert reports in registered
-    assert {item["code"] for item in registered} == {"crm", "hr", "resources", "reports"}
+    assert {item["code"] for item in registered} == {
+        "crm", "hr", "resources", "planning", "projects", "inventory", "reports",
+    }
     assert client.post(REGISTRY, headers=admin, json={"code": "crm", "name": "CRM"}).status_code == 409
     assert client.post(
         REGISTRY, headers=admin, json={"code": "reports", "name": "Another name"},
@@ -105,7 +107,10 @@ def test_registry_plan_validation_and_audit(platform):
 def test_plan_updates_reach_all_subscribers_without_relogin(platform):
     client, platform_admin = platform
     reports = make_module(client, platform_admin, "reports", "Reports")
-    inventory = make_module(client, platform_admin, "inventory", "Inventory")
+    inventory = next(
+        item for item in client.get(REGISTRY, headers=platform_admin).json()["data"]
+        if item["code"] == "inventory"
+    )
     shared_plan = make_plan(
         client, platform_admin, name="Reports plan", price="0.00", billing_cycle="monthly",
         module_ids=[reports["id"]],

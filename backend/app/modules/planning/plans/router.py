@@ -1,0 +1,3 @@
+"""Existing route declarations for this business area."""
+ROUTE_ENTRIES = ((8, ('POST', '/api/v1/planning/sales-orders/{sales_order_id}/plans', 'planning.plans.create_from_sales', 'sales_order_id')), (9, ('POST', '/api/v1/planning/sales-orders/{sales_order_id}/projects', 'planning.plans.create_project_from_sales', 'sales_order_id')), (10, ('GET', '/api/v1/planning/plans', 'planning.plans.list', None)), (11, ('GET', '/api/v1/planning/plans/{plan_id}', 'planning.plans.read', 'plan_id')), (12, ('PATCH', '/api/v1/planning/plans/{plan_id}', 'planning.plans.update', 'plan_id')), (26, ('POST', '/api/v1/planning/plans/{plan_id}/complete', 'planning.plans.complete', 'plan_id')))
+ROUTES = tuple(row for _, row in ROUTE_ENTRIES)

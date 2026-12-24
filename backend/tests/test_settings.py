@@ -8,6 +8,9 @@ from app.modules.auth.models import User
 from app.modules.hr.catalog import HR_SCOPES
 from app.modules.resources.catalog import RESOURCE_ACTIONS
 from app.modules.crm.catalog import CRM_ACTIONS
+from app.modules.planning.catalog import PLANNING_ACTIONS
+from app.modules.projects.catalog import PROJECT_ACTIONS
+from app.modules.inventory.catalog import INVENTORY_ACTIONS
 from app.modules.settings.models import DataScope, PermissionDefinition
 from app.modules.settings.repositories import InMemoryPermissionRegistry
 from test_password_api import login_test_admin
@@ -60,6 +63,12 @@ def test_settings_custom_role_lifecycle_is_tenant_scoped_and_audited():
                     ("resources", feature, action) for feature, action in RESOURCE_ACTIONS
                 } | {
                     ("crm", feature, action) for feature, action in CRM_ACTIONS
+                } | {
+                    ("planning", feature, action) for feature, action in PLANNING_ACTIONS
+                } | {
+                    ("projects", feature, action) for feature, action in PROJECT_ACTIONS
+                } | {
+                    ("inventory", feature, action) for feature, action in INVENTORY_ACTIONS
                 }
         assert client.post(PERMISSIONS, headers=first_admin, json={}).status_code == 405
         roles = client.get(ROLES, headers=first_admin).json()["data"]

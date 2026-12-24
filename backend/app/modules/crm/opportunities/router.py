@@ -4,7 +4,7 @@ from datetime import date
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile, status
+from fastapi import APIRouter, Depends, File, HTTPException, Query, Request, UploadFile, status
 from fastapi.responses import StreamingResponse
 
 from app.modules.crm.common import APIResponse
@@ -34,6 +34,8 @@ from app.modules.crm.accounts.repository import AccountRepository
 from app.modules.crm.accounts.router import get_account_repository
 from app.modules.crm.leads.repository import LeadRepository
 from app.modules.crm.leads.router import get_lead_repository
+from app.modules.auth.dependencies import get_current_user
+from app.modules.auth.models import User
 
 router = APIRouter(prefix="/opportunities", tags=["opportunities"], dependencies=[Depends(get_authenticated_context)], route_class=CRMAuditRoute)
 _tenant_repositories: dict[UUID, InMemoryOpportunityRepository] = {}
@@ -213,11 +215,15 @@ def update_opportunity(opportunity_id: UUID, payload: OpportunityUpdate,
 
 
 @router.patch("/{opportunity_id}/stage", response_model=APIResponse[OpportunityRecord])
-def update_opportunity_stage(opportunity_id: UUID, payload: OpportunityStageUpdate,
-                             service: OpportunityServiceDep) -> APIResponse[OpportunityRecord]:
+async def update_opportunity_stage(opportunity_id: UUID, payload: OpportunityStageUpdate,
+                             service: OpportunityServiceDep, request: Request,
+                             user: User = Depends(get_current_user)) -> APIResponse[OpportunityRecord]:
     try:
-        return APIResponse(message="Opportunity stage updated",
-                           data=service.update_stage(opportunity_id, payload.stage))
+        record = service.update_stage(opportunity_id, payload.stage)
+        if payload.stage == OpportunityStage.CLOSED_WON:
+            from app.modules.planning.handoff import on_crm_opportunity_stage
+            await on_crm_opportunity_stage(request, user, record)
+        return APIResponse(message="Opportunity stage updated", data=record)
     except OpportunityNotFound as exc:
         raise _not_found(exc) from exc
 

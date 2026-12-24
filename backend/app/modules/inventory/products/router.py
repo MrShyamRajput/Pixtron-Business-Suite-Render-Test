@@ -1,0 +1,3 @@
+"""Existing route declarations for this business area."""
+ROUTE_ENTRIES = ((41, ('GET', '/api/v1/products', 'inventory.products.list', None)), (42, ('POST', '/api/v1/products', 'inventory.products.create', None)), (43, ('GET', '/api/v1/products/categories', 'inventory.products.categories.list', None)), (44, ('GET', '/api/v1/products/{id}', 'inventory.products.read', 'id')), (45, ('PATCH', '/api/v1/products/{id}', 'inventory.products.update', 'id')), (46, ('DELETE', '/api/v1/products/{id}', 'inventory.products.archive', 'id')), (47, ('PATCH', '/api/v1/products/{id}/status', 'inventory.products.status.update', 'id')), (48, ('GET', '/api/v1/products/{id}/history', 'inventory.products.history.list', 'id')))
+ROUTES = tuple(row for _, row in ROUTE_ENTRIES)
