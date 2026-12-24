@@ -27,9 +27,19 @@ import {
 } from 'lucide-react';
 import EmptyBoxIllustration from '../../../components/EmptyBoxIllustration';
 import { getAvailableStock, useProductsStore } from '../products/productsStore';
+import { api, apiAll, patch, post, type Envelope, requestKey } from '../api';
 
 type WarehouseType = 'Main Warehouse' | 'Branch Warehouse' | 'Service Storage' | 'Spare Parts Warehouse' | 'Other';
 type WarehouseStatus = 'Active' | 'Inactive';
+const INDIA_STATES_AND_UTS = [
+  'Andhra Pradesh', 'Arunachal Pradesh', 'Assam', 'Bihar', 'Chhattisgarh', 'Goa', 'Gujarat',
+  'Haryana', 'Himachal Pradesh', 'Jharkhand', 'Karnataka', 'Kerala', 'Madhya Pradesh',
+  'Maharashtra', 'Manipur', 'Meghalaya', 'Mizoram', 'Nagaland', 'Odisha', 'Punjab',
+  'Rajasthan', 'Sikkim', 'Tamil Nadu', 'Telangana', 'Tripura', 'Uttar Pradesh',
+  'Uttarakhand', 'West Bengal', 'Andaman and Nicobar Islands', 'Chandigarh',
+  'Dadra and Nagar Haveli and Daman and Diu', 'Delhi', 'Jammu and Kashmir', 'Ladakh',
+  'Lakshadweep', 'Puducherry',
+];
 type TransferStatus = 'Draft' | 'Pending' | 'In Transit' | 'Partially Received' | 'Completed' | 'Cancelled';
 type DetailTab = 'Overview' | 'Products & Stock' | 'Stock Movements' | 'Transfers' | 'Activity History';
 type SortField = 'name' | 'date';
@@ -107,107 +117,9 @@ const WAREHOUSE_TYPES: WarehouseType[] = [
   'Other',
 ];
 
-const INITIAL_WAREHOUSES: WarehouseRecord[] = [
-  {
-    id: 'wh-1',
-    name: 'Pune Warehouse',
-    code: 'WH-PUN-001',
-    type: 'Main Warehouse',
-    address: 'Plot 21, MIDC Industrial Area, Bhosari',
-    country: 'India',
-    state: 'Maharashtra',
-    city: 'Pune',
-    pinCode: '411026',
-    contactPerson: 'Sujal Naik',
-    contactNumber: '+91 98765 43210',
-    email: 'pune.wh@pixtron.in',
-    description: 'Primary manufacturing and dispatch hub for printers, cameras, and sensors.',
-    status: 'Active',
-    dateCreated: '2026-08-10',
-  },
-  {
-    id: 'wh-2',
-    name: 'Mumbai Warehouse',
-    code: 'WH-MUM-002',
-    type: 'Branch Warehouse',
-    address: 'Unit 14, TTC Industrial Area, Navi Mumbai',
-    country: 'India',
-    state: 'Maharashtra',
-    city: 'Mumbai',
-    pinCode: '400705',
-    contactPerson: 'Aarav Sharma',
-    contactNumber: '+91 98201 22334',
-    email: 'mumbai.wh@pixtron.in',
-    description: 'Regional distribution center for western India customers.',
-    status: 'Active',
-    dateCreated: '2026-09-02',
-  },
-  {
-    id: 'wh-3',
-    name: 'Goa Warehouse',
-    code: 'WH-GOA-003',
-    type: 'Branch Warehouse',
-    address: 'Plot G-12, Verna Industrial Estate',
-    country: 'India',
-    state: 'Goa',
-    city: 'Goa',
-    pinCode: '403722',
-    contactPerson: 'Priya Patel',
-    contactNumber: '+91 98450 55667',
-    email: 'goa.wh@pixtron.in',
-    description: 'Branch storage for pharma packaging line spares.',
-    status: 'Active',
-    dateCreated: '2026-10-15',
-  },
-];
 
-const INITIAL_TRANSFERS: TransferRecord[] = [
-  {
-    id: 'trf-1',
-    transferNumber: 'TRF-2026-019',
-    sourceWarehouse: 'Pune Warehouse',
-    destinationWarehouse: 'Mumbai Warehouse',
-    transferDate: '2026-12-10',
-    status: 'In Transit',
-    notes: 'Urgent stock replenishment for Mumbai',
-    lines: [{ productId: 'hw-2', quantity: 5, receivedQty: 0 }],
-  },
-];
 
-const INITIAL_MOVEMENTS: WarehouseMovement[] = [
-  {
-    id: 'wm-1',
-    date: '2026-12-08',
-    type: 'Goods Received',
-    warehouse: 'Pune Warehouse',
-    productName: 'Industrial Optical Proximity Sensor',
-    reference: 'GRN-2026-041',
-    quantity: 10,
-    previousStock: 20,
-    updatedStock: 30,
-    relatedModule: 'Purchase',
-    createdBy: 'Sujal Naik',
-  },
-  {
-    id: 'wm-2',
-    date: '2026-12-10',
-    type: 'Warehouse Transfer Out',
-    warehouse: 'Pune Warehouse',
-    productName: 'Industrial Optical Proximity Sensor',
-    reference: 'TRF-2026-019',
-    quantity: 5,
-    previousStock: 35,
-    updatedStock: 30,
-    relatedModule: 'Warehouses',
-    createdBy: 'Sujal Naik',
-  },
-];
 
-const INITIAL_ACTIVITIES: WarehouseActivity[] = [
-  { id: 'act-1', warehouse: 'Pune Warehouse', action: 'Warehouse Created', date: '2026-08-10', by: 'Sujal Naik' },
-  { id: 'act-2', warehouse: 'Mumbai Warehouse', action: 'Warehouse Created', date: '2026-09-02', by: 'Sujal Naik' },
-  { id: 'act-3', warehouse: 'Pune Warehouse', action: 'Stock Transferred (TRF-2026-019)', date: '2026-12-10', by: 'Sujal Naik' },
-];
 
 const inputCls =
   'w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-800 outline-none focus:border-[#003985] focus:ring-2 focus:ring-[#003985]/15';
@@ -957,11 +869,36 @@ function KpiCard({
 
 export default function Warehouses() {
   const store = useProductsStore();
-  const [warehouses, setWarehouses] = useState<WarehouseRecord[]>(INITIAL_WAREHOUSES);
-  const [transfers, setTransfers] = useState<TransferRecord[]>(INITIAL_TRANSFERS);
-  const [movements, setMovements] = useState<WarehouseMovement[]>(INITIAL_MOVEMENTS);
-  const [activities, setActivities] = useState<WarehouseActivity[]>(INITIAL_ACTIVITIES);
+  const [warehouses, setWarehouses] = useState<WarehouseRecord[]>([]);
+  const [transfers, setTransfers] = useState<TransferRecord[]>([]);
+  const [movements, setMovements] = useState<WarehouseMovement[]>([]);
+  const [activities, setActivities] = useState<WarehouseActivity[]>([]);
   const [toast, setToast] = useState<string | null>(null);
+
+  const refreshData = useCallback(async () => {
+    const [warehouseResult, transferResult, movementResult] = await Promise.all([
+      apiAll<any>('/api/v1/inventory/warehouses'),
+      apiAll<any>('/api/v1/inventory/transfers'),
+      apiAll<any>('/api/v1/stock-movements'),
+    ]);
+    setWarehouses((warehouseResult.items ?? []).map((row: any) => ({
+      ...row, type: row.type ?? row.warehouseType ?? 'Other', status: String(row.status).toLowerCase() === 'active' ? 'Active' : 'Inactive',
+      pinCode: row.pinCode ?? row.pin_code ?? '', contactPerson: row.contactPerson ?? row.contact_person ?? '',
+      contactNumber: row.contactNumber ?? row.contact_number ?? '', dateCreated: row.dateCreated ?? row.created_at ?? '',
+    })));
+    setTransfers((transferResult.items ?? []).map((row: any) => ({
+      id: row.id, transferNumber: row.transferNumber ?? row.transfer_number,
+      sourceWarehouse: row.sourceWarehouseName ?? row.source_warehouse_name, destinationWarehouse: row.destinationWarehouseName ?? row.destination_warehouse_name,
+      transferDate: row.transferDate ?? row.transfer_date ?? '', status: String(row.status ?? '').replaceAll('_', ' ').replace(/\b\w/g, (char: string) => char.toUpperCase()) as TransferStatus,
+      notes: row.notes ?? '', lines: (row.items ?? []).map((line: any) => ({ productId: line.productId ?? line.product_id, quantity: Number(line.requestedQty ?? line.quantity), receivedQty: Number(line.receivedQty ?? line.received_quantity ?? 0) })),
+    })));
+    setMovements((movementResult.timeline_items ?? []).map((row: any) => ({
+      id: row.movement_id, date: row.created_at, type: row.event_type ?? row.movement_type, warehouse: row.warehouse_name ?? '', productName: row.product_name ?? '',
+      reference: row.document_number ?? row.remark ?? '', quantity: Number(row.signed_quantity ?? 0), previousStock: Number(row.previous_stock ?? 0),
+      updatedStock: Number(row.updated_stock ?? 0), relatedModule: row.source_module ?? '', createdBy: row.actor_name ?? '',
+    })));
+  }, []);
+  useEffect(() => { void refreshData().catch(() => undefined); }, [refreshData]);
 
   const notify = (msg: string) => {
     setToast(msg);
@@ -988,6 +925,18 @@ export default function Warehouses() {
 
   // Modals & Detail View
   const [selectedWh, setSelectedWh] = useState<WarehouseRecord | null>(null);
+  useEffect(() => {
+    if (!selectedWh) return;
+    void api<Envelope<any>>(`/api/v1/warehouses/${selectedWh.id}/activity`)
+      .then((result) => setActivities((result.items ?? []).map((row: any) => ({
+        id: row.id ?? `${row.operation ?? row.event_type}-${row.created_at ?? ''}`,
+        warehouse: selectedWh.name,
+        action: row.event_type ?? row.operation ?? row.action ?? 'Warehouse activity',
+        date: row.created_at ?? row.occurred_at ?? '',
+        by: row.created_by ?? row.actor_id ?? '',
+      }))))
+      .catch(() => setActivities([]));
+  }, [selectedWh]);
   const [detailTab, setDetailTab] = useState<DetailTab>('Overview');
   const [whModalOpen, setWhModalOpen] = useState(false);
   const [editingWh, setEditingWh] = useState<WarehouseRecord | null>(null);
@@ -1057,25 +1006,9 @@ export default function Warehouses() {
 
   // Same safety rule as deactivation: no stock and no open transfers.
   const deleteSelected = () => {
-    const removable = warehouses.filter(
-      (w) =>
-        selectedIds.includes(w.id) &&
-        !(warehouseStats[w.name]?.qty > 0) &&
-        !transfers.some(
-          (t) =>
-            (t.sourceWarehouse === w.name || t.destinationWarehouse === w.name) &&
-            (t.status === 'Pending' || t.status === 'In Transit' || t.status === 'Partially Received')
-        )
-    );
-    const ids = removable.map((w) => w.id);
-    const skipped = selectedIds.length - ids.length;
-    setWarehouses((prev) => prev.filter((w) => !ids.includes(w.id)));
-    setSelectedIds([]);
-    notify(
-      skipped > 0
-        ? `${ids.length} deleted. ${skipped} kept because they have stock or pending transfers.`
-        : `${ids.length} warehouse(s) deleted.`
-    );
+    void api<Envelope<any>>('/api/v1/inventory/warehouses/bulk-delete', post({ ids: selectedIds }))
+      .then(async (result) => { await refreshData(); setSelectedIds([]); const item = result.item as any; notify(`${item?.archived_count ?? 0} deleted. ${item?.blocked?.length ?? 0} kept because they have stock or pending transfers.`); })
+      .catch((error) => notify(error instanceof Error ? error.message : 'Could not delete warehouses.'));
   };
 
   const toggleWarehouseStatus = (w: WarehouseRecord) => {
@@ -1092,18 +1025,9 @@ export default function Warehouses() {
       }
     }
     const next: WarehouseStatus = w.status === 'Active' ? 'Inactive' : 'Active';
-    setWarehouses((prev) => prev.map((x) => (x.id === w.id ? { ...x, status: next } : x)));
-    setActivities((prev) => [
-      {
-        id: `act-${Date.now()}`,
-        warehouse: w.name,
-        action: next === 'Active' ? 'Warehouse Activated' : 'Warehouse Deactivated',
-        date: new Date().toISOString().slice(0, 10),
-        by: 'Sujal Naik',
-      },
-      ...prev,
-    ]);
-    notify(`${w.name} marked ${next}.`);
+    void api(`/api/v1/inventory/warehouses/${w.id}/status`, patch({ status: next.toLowerCase() }))
+      .then(async () => { await refreshData(); notify(`${w.name} marked ${next}.`); })
+      .catch((error) => notify(error instanceof Error ? error.message : 'Could not update warehouse status.'));
   };
 
   // Detail View
@@ -1391,7 +1315,7 @@ export default function Warehouses() {
         onViewModeChange={setViewMode}
         onRefresh={() => {
           resetFilters();
-          notify('Warehouses refreshed.');
+          void Promise.all([refreshData(), store.refresh()]).then(() => notify('Warehouses refreshed.')).catch((error) => notify(error instanceof Error ? error.message : 'Could not refresh warehouses.'));
         }}
         columns={TOOLBAR_COLUMNS}
         visibleColumns={visibleCols}
@@ -1727,29 +1651,15 @@ export default function Warehouses() {
             setWhModalOpen(false);
             setEditingWh(null);
           }}
-          onSave={(data, keepOpen) => {
+          onSave={(data) => {
             if (editingWh) {
-              setWarehouses((prev) => prev.map((w) => (w.id === editingWh.id ? { ...w, ...data } : w)));
-              setActivities((prev) => [
-                { id: `act-${Date.now()}`, warehouse: data.name, action: 'Warehouse Updated', date: new Date().toISOString().slice(0, 10), by: 'Sujal Naik' },
-                ...prev,
-              ]);
-              notify('Warehouse updated.');
-              setWhModalOpen(false);
-              setEditingWh(null);
+              void api(`/api/v1/inventory/warehouses/${editingWh.id}`, patch(data))
+                .then(async () => { await refreshData(); notify('Warehouse updated.'); setWhModalOpen(false); setEditingWh(null); })
+                .catch((error) => notify(error instanceof Error ? error.message : 'Could not update warehouse.'));
             } else {
-              const newWh: WarehouseRecord = {
-                ...data,
-                id: `wh-${Date.now()}`,
-                dateCreated: new Date().toISOString().slice(0, 10),
-              };
-              setWarehouses((prev) => [newWh, ...prev]);
-              setActivities((prev) => [
-                { id: `act-${Date.now()}`, warehouse: newWh.name, action: 'Warehouse Created', date: newWh.dateCreated, by: 'Sujal Naik' },
-                ...prev,
-              ]);
-              notify('Warehouse added.');
-              if (!keepOpen) setWhModalOpen(false);
+              void api('/api/v1/inventory/warehouses', post(data))
+                .then(async () => { await refreshData(); notify('Warehouse added.'); setWhModalOpen(false); })
+                .catch((error) => notify(error instanceof Error ? error.message : 'Could not add warehouse.'));
             }
           }}
         />
@@ -1759,52 +1669,17 @@ export default function Warehouses() {
       {transferModalOpen && (
         <TransferStockModal
           warehouses={warehouses.filter((w) => w.status === 'Active')}
-          products={store.hardware}
+          products={store.hardware.filter((product) => product.productType !== 'Service')}
           onClose={() => setTransferModalOpen(false)}
           onSubmit={(source, dest, date, productId, qty, notes) => {
             const prod = store.hardware.find((p) => p.id === productId);
             if (!prod) return;
-            const srcStock = prod.warehouseStock.find((w) => w.warehouse === source)?.quantity ?? 0;
-            if (qty <= 0 || qty > srcStock) {
-              notify('Invalid transfer quantity or insufficient stock.');
-              return;
-            }
-            const nextStocks = prod.warehouseStock.map((w) =>
-              w.warehouse === source ? { ...w, quantity: w.quantity - qty } : w
-            );
-            store.updateHardware(prod.id, { warehouseStock: nextStocks });
-            const trfNo = `TRF-2026-${String(transfers.length + 20).padStart(3, '0')}`;
-            setTransfers((prev) => [
-              {
-                id: `trf-${Date.now()}`,
-                transferNumber: trfNo,
-                sourceWarehouse: source,
-                destinationWarehouse: dest,
-                transferDate: date,
-                status: 'In Transit',
-                notes,
-                lines: [{ productId, quantity: qty, receivedQty: 0 }],
-              },
-              ...prev,
-            ]);
-            setMovements((prev) => [
-              {
-                id: `wm-${Date.now()}`,
-                date,
-                type: 'Warehouse Transfer Out',
-                warehouse: source,
-                productName: prod.productName,
-                reference: trfNo,
-                quantity: qty,
-                previousStock: srcStock,
-                updatedStock: srcStock - qty,
-                relatedModule: 'Warehouses',
-                createdBy: 'Sujal Naik',
-              },
-              ...prev,
-            ]);
-            notify(`Transfer ${trfNo} dispatched (${qty} ${prod.unit}).`);
-            setTransferModalOpen(false);
+            const sourceId = warehouses.find((row) => row.name === source)?.id;
+            const destinationId = warehouses.find((row) => row.name === dest)?.id;
+            if (!sourceId || !destinationId) return;
+            void api<Envelope<any>>('/api/v1/inventory/transfers', post({ source_warehouse_id: sourceId, destination_warehouse_id: destinationId, transfer_date: date, notes, items: [{ product_id: productId, quantity: qty }] }, requestKey()))
+              .then(async (result) => { await Promise.all([refreshData(), store.refresh()]); const transferNo = result.item?.transferNumber ?? ''; notify(`Transfer ${transferNo} dispatched (${qty} ${prod.unit}).`); setTransferModalOpen(false); })
+              .catch((error) => notify(error instanceof Error ? error.message : 'Could not dispatch transfer.'));
           }}
         />
       )}
@@ -1813,35 +1688,16 @@ export default function Warehouses() {
       {adjustModalOpen && (
         <StockAdjustmentModal
           warehouses={warehouses.filter((w) => w.status === 'Active')}
-          products={store.hardware}
+          products={store.hardware.filter((product) => product.productType !== 'Service')}
           onClose={() => setAdjustModalOpen(false)}
           onSubmit={(whName, productId, actualQty, reason) => {
             const prod = store.hardware.find((p) => p.id === productId);
             if (!prod) return;
-            const currentQty = prod.warehouseStock.find((w) => w.warehouse === whName)?.quantity ?? 0;
-            const exists = prod.warehouseStock.some((w) => w.warehouse === whName);
-            const nextStocks = exists
-              ? prod.warehouseStock.map((w) => (w.warehouse === whName ? { ...w, quantity: actualQty } : w))
-              : [...prod.warehouseStock, { warehouse: whName, quantity: actualQty }];
-            store.updateHardware(prod.id, { warehouseStock: nextStocks });
-            setMovements((prev) => [
-              {
-                id: `wm-${Date.now()}`,
-                date: new Date().toISOString().slice(0, 10),
-                type: 'Stock Adjustment',
-                warehouse: whName,
-                productName: prod.productName,
-                reference: reason,
-                quantity: Math.abs(actualQty - currentQty),
-                previousStock: currentQty,
-                updatedStock: actualQty,
-                relatedModule: 'Warehouses',
-                createdBy: 'Sujal Naik',
-              },
-              ...prev,
-            ]);
-            notify(`Stock adjusted for ${prod.productName} in ${whName}.`);
-            setAdjustModalOpen(false);
+            const warehouseId = warehouses.find((row) => row.name === whName)?.id;
+            if (!warehouseId) return;
+            void api('/api/v1/inventory/stock-adjustments', post({ product_id: productId, warehouse_id: warehouseId, actual_quantity: actualQty, reason }, requestKey()))
+              .then(async () => { await Promise.all([refreshData(), store.refresh()]); notify(`Stock adjusted for ${prod.productName}.`); setAdjustModalOpen(false); })
+              .catch((error) => notify(error instanceof Error ? error.message : 'Could not adjust stock.'));
           }}
         />
       )}
@@ -1856,7 +1712,7 @@ function WarehouseFormModal({
 }: {
   initial: WarehouseRecord | null;
   onClose: () => void;
-  onSave: (data: Omit<WarehouseRecord, 'id' | 'dateCreated'>, keepOpen: boolean) => void;
+  onSave: (data: Omit<WarehouseRecord, 'id' | 'dateCreated'>) => void;
 }) {
   const [name, setName] = useState(initial?.name ?? '');
   const [code, setCode] = useState(initial?.code ?? '');
@@ -1872,7 +1728,7 @@ function WarehouseFormModal({
   const [description, setDescription] = useState(initial?.description ?? '');
   const [status, setStatus] = useState<WarehouseStatus>(initial?.status ?? 'Active');
 
-  const submit = (keepOpen: boolean) => {
+  const submit = () => {
     if (!name.trim() || !code.trim() || !address.trim()) return;
     onSave(
       {
@@ -1889,17 +1745,8 @@ function WarehouseFormModal({
         email: email.trim(),
         description: description.trim(),
         status,
-      },
-      keepOpen
+      }
     );
-    if (keepOpen) {
-      setName('');
-      setCode('');
-      setAddress('');
-      setCity('');
-      setPinCode('');
-      setDescription('');
-    }
   };
 
   return (
@@ -1907,7 +1754,7 @@ function WarehouseFormModal({
       <form
         onSubmit={(e: FormEvent) => {
           e.preventDefault();
-          submit(false);
+          submit();
         }}
         className="flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-xl bg-white shadow-2xl"
       >
@@ -1952,7 +1799,11 @@ function WarehouseFormModal({
           </div>
           <div>
             <label className={labelCls}>State</label>
-            <input value={state} onChange={(e) => setState(e.target.value)} className={inputCls} />
+            <select required value={state} onChange={(e) => setState(e.target.value)} className={inputCls}>
+              <option value="">Select a state or union territory</option>
+              {state && !INDIA_STATES_AND_UTS.includes(state) && <option value={state}>{state}</option>}
+              {INDIA_STATES_AND_UTS.map((name) => <option key={name} value={name}>{name}</option>)}
+            </select>
           </div>
           <div>
             <label className={labelCls}>City</label>
@@ -1960,19 +1811,19 @@ function WarehouseFormModal({
           </div>
           <div>
             <label className={labelCls}>PIN Code</label>
-            <input value={pinCode} onChange={(e) => setPinCode(e.target.value)} className={inputCls} />
+            <input type="text" inputMode="numeric" pattern="[0-9]*" maxLength={10} value={pinCode} onChange={(e) => setPinCode(e.target.value.replace(/\D/g, '').slice(0, 10))} className={inputCls} />
           </div>
           <div>
             <label className={labelCls}>Contact Person</label>
-            <input value={contactPerson} onChange={(e) => setContactPerson(e.target.value)} className={inputCls} />
+            <input value={contactPerson} onChange={(e) => setContactPerson(e.target.value)} pattern="[A-Za-z][A-Za-z .'-]*" title="Enter a name using letters, spaces, apostrophes, periods, or hyphens" className={inputCls} />
           </div>
           <div>
             <label className={labelCls}>Contact Number</label>
-            <input value={contactNumber} onChange={(e) => setContactNumber(e.target.value)} className={inputCls} />
+            <input type="tel" inputMode="numeric" pattern="[0-9]{10}" minLength={10} maxLength={10} required title="Enter a 10-digit mobile number" value={contactNumber} onChange={(e) => setContactNumber(e.target.value.replace(/\D/g, '').slice(0, 10))} className={inputCls} />
           </div>
           <div className="sm:col-span-2">
-            <label className={labelCls}>Email</label>
-            <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} className={inputCls} />
+            <label className={labelCls}>Email *</label>
+            <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} className={inputCls} />
           </div>
           <div className="sm:col-span-2">
             <label className={labelCls}>Description</label>
@@ -1984,15 +1835,6 @@ function WarehouseFormModal({
           <button type="button" onClick={onClose} className="rounded-lg border border-slate-300 px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">
             Cancel
           </button>
-          {!initial && (
-            <button
-              type="button"
-              onClick={() => submit(true)}
-              className="rounded-lg border border-[#003985] px-3.5 py-2 text-xs font-semibold text-[#003985] hover:bg-[#003985]/5"
-            >
-              Save and Continue
-            </button>
-          )}
           <button type="submit" className="rounded-lg bg-[#ED691D] px-4 py-2 text-xs font-semibold text-white hover:bg-[#d85a12]">
             Save
           </button>
@@ -2020,16 +1862,30 @@ function TransferStockModal({
   const [qty, setQty] = useState('1');
   const [notes, setNotes] = useState('');
 
+  useEffect(() => {
+    if (!warehouses.some((w) => w.name === source)) setSource(warehouses[0]?.name ?? '');
+    if (!warehouses.some((w) => w.name === dest) || dest === source) {
+      setDest(warehouses.find((w) => w.name !== source)?.name ?? '');
+    }
+    if (!products.some((p) => p.id === productId)) setProductId(products[0]?.id ?? '');
+  }, [warehouses, products, source, dest, productId]);
+
   const selectedProduct = products.find((p) => p.id === productId);
-  const available = selectedProduct?.warehouseStock.find((w) => w.warehouse === source)?.quantity ?? 0;
+  const sourceLevel = selectedProduct?.warehouseStock.find((w) => w.warehouse === source);
+  const available = Math.max(0, (sourceLevel?.quantity ?? 0) - (sourceLevel?.reservedQuantity ?? 0));
+
+  useEffect(() => {
+    setQty(available > 0 ? String(Math.min(1, available)) : '');
+  }, [source, productId, available]);
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
       <form
         onSubmit={(e: FormEvent) => {
           e.preventDefault();
-          if (source === dest) return;
-          onSubmit(source, dest, date, productId, Number(qty) || 0, notes);
+          const transferQuantity = Number(qty);
+          if (source === dest || !Number.isFinite(transferQuantity) || transferQuantity <= 0 || transferQuantity > available) return;
+          onSubmit(source, dest, date, productId, transferQuantity, notes);
         }}
         className="w-full max-w-lg rounded-xl bg-white shadow-2xl"
       >
@@ -2042,19 +1898,22 @@ function TransferStockModal({
         <div className="grid grid-cols-1 gap-3 p-5 sm:grid-cols-2">
           <div>
             <label className={labelCls}>Source Warehouse *</label>
-            <select value={source} onChange={(e) => setSource(e.target.value)} className={inputCls}>
+            <select required value={source} onChange={(e) => setSource(e.target.value)} className={inputCls}>
+              <option value="">Select source warehouse</option>
               {warehouses.map((w) => <option key={w.id} value={w.name}>{w.name}</option>)}
             </select>
           </div>
           <div>
             <label className={labelCls}>Destination Warehouse *</label>
-            <select value={dest} onChange={(e) => setDest(e.target.value)} className={inputCls}>
+            <select required value={dest} onChange={(e) => setDest(e.target.value)} className={inputCls}>
+              <option value="">Select destination warehouse</option>
               {warehouses.map((w) => <option key={w.id} value={w.name}>{w.name}</option>)}
             </select>
           </div>
           <div>
             <label className={labelCls}>Product *</label>
-            <select value={productId} onChange={(e) => setProductId(e.target.value)} className={inputCls}>
+            <select required value={productId} onChange={(e) => setProductId(e.target.value)} className={inputCls}>
+              <option value="">Select product</option>
               {products.map((p) => <option key={p.id} value={p.id}>{p.productName}</option>)}
             </select>
           </div>
@@ -2065,10 +1924,11 @@ function TransferStockModal({
           <div>
             <label className={labelCls}>Available in Source</label>
             <input disabled value={`${available} ${selectedProduct?.unit ?? ''}`} className={`${inputCls} bg-slate-100 text-slate-600`} />
+            {available <= 0 && <p className="mt-1 text-[11px] text-amber-700">No available stock for this product in the selected source warehouse. Record stock with Stock Adjustment first.</p>}
           </div>
           <div>
             <label className={labelCls}>Transfer Quantity *</label>
-            <input type="number" min="1" max={Math.max(1, available)} required value={qty} onChange={(e) => setQty(e.target.value)} className={inputCls} />
+            <input type="number" min="0" step="any" max={available > 0 ? available : undefined} required disabled={available <= 0} value={qty} onChange={(e) => setQty(e.target.value)} className={`${inputCls} disabled:bg-slate-100 disabled:text-slate-500`} />
           </div>
           <div className="sm:col-span-2">
             <label className={labelCls}>Notes</label>
@@ -2079,7 +1939,7 @@ function TransferStockModal({
           <button type="button" onClick={onClose} className="rounded-lg border border-slate-300 px-3.5 py-2 text-xs font-semibold text-slate-700">
             Cancel
           </button>
-          <button type="submit" disabled={source === dest} className="rounded-lg bg-[#ED691D] px-4 py-2 text-xs font-semibold text-white disabled:opacity-40">
+          <button type="submit" disabled={!source || !dest || source === dest || !productId || warehouses.length < 2 || products.length === 0 || available <= 0 || !qty || Number(qty) <= 0 || Number(qty) > available} className="rounded-lg bg-[#ED691D] px-4 py-2 text-xs font-semibold text-white disabled:opacity-40">
             Confirm Dispatch
           </button>
         </div>
@@ -2106,6 +1966,14 @@ function StockAdjustmentModal({
   const [actualQty, setActualQty] = useState(String(currentQty));
   const [reason, setReason] = useState('Physical Audit');
 
+  useEffect(() => {
+    if (!warehouses.some((w) => w.name === whName)) setWhName(warehouses[0]?.name ?? '');
+    if (!products.some((p) => p.id === productId)) setProductId(products[0]?.id ?? '');
+  }, [warehouses, products, whName, productId]);
+  useEffect(() => {
+    setActualQty(String(currentQty));
+  }, [currentQty, whName, productId]);
+
   const diff = (Number(actualQty) || 0) - currentQty;
 
   return (
@@ -2126,13 +1994,15 @@ function StockAdjustmentModal({
         <div className="grid grid-cols-1 gap-3 p-5 sm:grid-cols-2">
           <div>
             <label className={labelCls}>Warehouse *</label>
-            <select value={whName} onChange={(e) => setWhName(e.target.value)} className={inputCls}>
+            <select required value={whName} onChange={(e) => setWhName(e.target.value)} className={inputCls}>
+              <option value="">Select warehouse</option>
               {warehouses.map((w) => <option key={w.id} value={w.name}>{w.name}</option>)}
             </select>
           </div>
           <div>
             <label className={labelCls}>Product *</label>
-            <select value={productId} onChange={(e) => setProductId(e.target.value)} className={inputCls}>
+            <select required value={productId} onChange={(e) => setProductId(e.target.value)} className={inputCls}>
+              <option value="">Select product</option>
               {products.map((p) => <option key={p.id} value={p.id}>{p.productName}</option>)}
             </select>
           </div>
@@ -2142,7 +2012,7 @@ function StockAdjustmentModal({
           </div>
           <div>
             <label className={labelCls}>Actual Physical Quantity *</label>
-            <input type="number" min="0" required value={actualQty} onChange={(e) => setActualQty(e.target.value)} className={inputCls} />
+            <input type="number" min="0" step="any" required value={actualQty} onChange={(e) => setActualQty(e.target.value)} className={inputCls} />
           </div>
           <div>
             <label className={labelCls}>Difference</label>
@@ -2157,7 +2027,7 @@ function StockAdjustmentModal({
           <button type="button" onClick={onClose} className="rounded-lg border border-slate-300 px-3.5 py-2 text-xs font-semibold text-slate-700">
             Cancel
           </button>
-          <button type="submit" className="rounded-lg bg-[#ED691D] px-4 py-2 text-xs font-semibold text-white">
+          <button type="submit" disabled={!whName || !productId || warehouses.length === 0 || products.length === 0} className="rounded-lg bg-[#ED691D] px-4 py-2 text-xs font-semibold text-white disabled:opacity-40">
             Confirm Adjustment
           </button>
         </div>

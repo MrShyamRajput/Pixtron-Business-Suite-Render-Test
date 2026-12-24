@@ -68,6 +68,7 @@ const GLOBAL_SEARCH_INDEX: { label: string; category: string; route: PageRoute }
   { label: 'Project Tasks', category: 'Projects', route: 'Projects:Tasks' },
   { label: 'Project Milestones', category: 'Projects', route: 'Projects:Milestones' },
   { label: 'Project Team', category: 'Projects', route: 'Projects:Team' },
+  { label: 'Reservations', category: 'Inventory', route: 'Reservations' },
   { label: 'Purchase Requisition (PR)', category: 'Purchase', route: 'Purchase Requisition (PR)' },
   { label: 'Request for Quotation (RFQ)', category: 'Purchase', route: 'Request for Quotation (RFQ)' },
   { label: 'Purchase Order (PO)', category: 'Purchase', route: 'Purchase Order (PO)' },
@@ -117,7 +118,7 @@ const HEADER_SUBTAB_GROUPS: { title: string; tabs: readonly string[] }[] = [
   },
   {
     title: 'Inventory',
-    tabs: ['Products', 'Stock Levels', 'Warehouses', 'Stock Movements'],
+    tabs: ['Products', 'Stock Levels', 'Warehouses', 'Stock Movements', 'Reservations'],
   },
   {
     title: 'Finance',
@@ -127,6 +128,7 @@ const HEADER_SUBTAB_GROUPS: { title: string; tabs: readonly string[] }[] = [
     title: 'Resources',
     tabs: ['Resources', 'Allocation', 'Availability'],
   },
+  { title: 'Planning', tabs: ['Overview', 'Customization', 'Requirements', 'Schedule', 'Daily Work', 'Completion'] },
   {
     title: 'Procurement',
     tabs: [
@@ -200,6 +202,9 @@ interface NavbarProps {
   visibleCrmPages?: string[];
   visibleHrPages?: string[];
   visibleResourcePages?: string[];
+  visiblePlanningPages?: string[];
+  visibleProjectPages?: string[];
+  visibleInventoryPages?: string[];
 }
 
 export function Navbar({
@@ -212,6 +217,9 @@ export function Navbar({
   visibleCrmPages = [],
   visibleHrPages = [],
   visibleResourcePages = [],
+  visiblePlanningPages = [],
+  visibleProjectPages = [],
+  visibleInventoryPages = [],
 }: NavbarProps) {
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [isNotifOpen, setIsNotifOpen] = useState(false);
@@ -248,7 +256,7 @@ export function Navbar({
   }, []);
 
   const availableSearchIndex = apiMode
-    ? GLOBAL_SEARCH_INDEX.filter((item) => visibleCrmPages.includes(item.route))
+    ? GLOBAL_SEARCH_INDEX.filter((item) => visibleCrmPages.includes(item.route) || visiblePlanningPages.includes(item.route) || visibleProjectPages.includes(item.route) || visibleInventoryPages.includes(item.route))
     : GLOBAL_SEARCH_INDEX;
   const searchMatches = availableSearchIndex.filter((item) =>
     `${item.label} ${item.category}`.toLowerCase().includes(globalSearch.trim().toLowerCase()),
@@ -701,7 +709,7 @@ export function Navbar({
                 );
               })
             ) : activeGroup ? (
-              activeGroup.tabs.filter((tab) => !apiMode || (activeGroup.title === 'HR' ? visibleHrPages.includes(tab) : activeGroup.title === 'Resources' ? visibleResourcePages.includes(tab) : false)).map((tab) => {
+              activeGroup.tabs.filter((tab) => !apiMode || (activeGroup.title === 'HR' ? visibleHrPages.includes(tab) : activeGroup.title === 'Resources' ? visibleResourcePages.includes(tab) : activeGroup.title === 'Planning' ? visiblePlanningPages.includes(tab) : activeGroup.title === 'Projects' ? visibleProjectPages.includes(tab) : activeGroup.title === 'Inventory' ? visibleInventoryPages.includes(tab) : false)).map((tab) => {
                 const isActive = activePage === tab;
                 return (
                   <button

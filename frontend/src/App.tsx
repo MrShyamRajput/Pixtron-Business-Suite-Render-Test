@@ -40,6 +40,7 @@ import Products from './pages/inventory/products/Products';
 import StockLevels from './pages/inventory/stock-levels/StockLevels';
 import Warehouses from './pages/inventory/warehouses/Warehouses';
 import StockMovements from './pages/inventory/stock-movements/StockMovements';
+import Reservations from './pages/inventory/reservations/Reservations';
 import BusinessDocuments from './pages/documents/business-documents/BusinessDocuments';
 import Compliance from './pages/documents/compliance/Compliance';
 import DepartmentWiseReports from './pages/reports/department-wise-reports/DepartmentWiseReports';
@@ -69,6 +70,9 @@ export function App() {
   const [crmPages, setCrmPages] = useState<ConnectedCrmPage[]>([]);
   const [hrPages, setHrPages] = useState<string[]>([]);
   const [resourcePages, setResourcePages] = useState<string[]>([]);
+  const [inventoryPages, setInventoryPages] = useState<string[]>([]);
+  const [planningPages, setPlanningPages] = useState<string[]>([]);
+  const [projectPages, setProjectPages] = useState<string[]>([]);
   const [accessLoading, setAccessLoading] = useState(API_AUTH_ENABLED);
   const [accessError, setAccessError] = useState('');
   const [accessRevision, setAccessRevision] = useState(0);
@@ -98,7 +102,10 @@ export function App() {
       setCrmPages(result.crmPages);
       setHrPages(result.hrPages);
       setResourcePages(result.resourcePages);
-      const availablePages = [...result.crmPages, ...result.hrPages, ...result.resourcePages];
+      setInventoryPages(result.inventoryPages);
+      setPlanningPages(result.planningPages);
+      setProjectPages(result.projectPages);
+      const availablePages = [...result.crmPages, ...result.hrPages, ...result.resourcePages, ...result.inventoryPages, ...result.planningPages, ...result.projectPages];
       setActivePage((page) => page === 'Settings' || availablePages.includes(page)
         ? page : availablePages[0] ?? page);
       setAccessError('');
@@ -107,6 +114,9 @@ export function App() {
       setCrmPages([]);
       setHrPages([]);
       setResourcePages([]);
+      setInventoryPages([]);
+      setPlanningPages([]);
+      setProjectPages([]);
       if (cause instanceof ApiError && cause.status === 401) {
         clearAuthTokens(); setUserRoles([]); setActivePage('Login');
       } else {
@@ -114,7 +124,7 @@ export function App() {
       }
     }).finally(() => { if (current) setAccessLoading(false); });
     return () => { current = false; };
-  }, [userRoles, activePage, accessRevision, renewalOnly]);
+  }, [userRoles, accessRevision, renewalOnly]);
   useEffect(() => {
     if (!API_AUTH_ENABLED) return;
     const refresh = () => setAccessRevision((value) => value + 1);
@@ -277,17 +287,17 @@ export function App() {
       case 'Summary':
         return <Summary />;
       case 'Overview':
-        return <PlanningOverview />;
+        return <PlanningOverview apiMode={API_AUTH_ENABLED} />;
       case 'Customization':
-        return <Customization />;
+        return <Customization apiMode={API_AUTH_ENABLED} />;
       case 'Requirements':
-        return <Requirements />;
+        return <Requirements apiMode={API_AUTH_ENABLED} />;
       case 'Schedule':
-        return <Schedule />;
+        return <Schedule apiMode={API_AUTH_ENABLED} />;
       case 'Daily Work':
-        return <DailyWork />;
+        return <DailyWork apiMode={API_AUTH_ENABLED} />;
       case 'Completion':
-        return <Completion />;
+        return <Completion apiMode={API_AUTH_ENABLED} />;
       case 'Purchase Requisition (PR)':
       case 'Purchase Requisition':
         return <PurchaseRequisition />;
@@ -314,6 +324,8 @@ export function App() {
         return <Warehouses />;
       case 'Stock Movements':
         return <StockMovements />;
+      case 'Reservations':
+        return <Reservations />;
       case 'Documents':
       case 'Business Documents':
         return <BusinessDocuments />;
@@ -386,9 +398,10 @@ export function App() {
   };
 
   if (API_AUTH_ENABLED) {
-    const businessPages = [...crmPages, ...hrPages, ...resourcePages];
-    const visiblePage = activePage === 'Settings' || businessPages.includes(activePage)
-      ? activePage : businessPages[0] ?? '';
+    const businessPages = [...crmPages, ...hrPages, ...resourcePages, ...inventoryPages, ...planningPages, ...projectPages];
+    const requestedPage = activePage === 'Planning' ? planningPages[0] : activePage;
+    const visiblePage = requestedPage === 'Settings' || businessPages.includes(requestedPage)
+      ? requestedPage : businessPages[0] ?? '';
     const exit = () => { void logout().catch(() => undefined).finally(() => {
       setUserRoles([]); setCrmPages([]); setActivePage('Login');
     }); };
@@ -400,11 +413,14 @@ export function App() {
       visibleCrmPages={accessLoading || accessError ? [] : crmPages}
       visibleHrPages={accessLoading || accessError ? [] : hrPages}
       visibleResourcePages={accessLoading || accessError ? [] : resourcePages}
+      visibleInventoryPages={accessLoading || accessError ? [] : inventoryPages}
+      visiblePlanningPages={accessLoading || accessError ? [] : planningPages}
+      visibleProjectPages={accessLoading || accessError ? [] : projectPages}
       onLogout={exit}
-      onNavigate={(page) => { if (page === 'Settings' || businessPages.includes(page)) setActivePage(page); }}
+      onNavigate={(page) => { const target = page === 'Planning' ? planningPages[0] : page; if (target && (target === 'Settings' || businessPages.includes(target))) setActivePage(target); }}
     >
       {accessLoading ? <p>Loading access…</p> : accessError ? <p role="alert">{accessError}</p> : visiblePage === 'Settings'
-        ? <Settings onLogout={exit} onClose={crmPages.length || hrPages.length || resourcePages.length ? () => setActivePage(crmPages[0] ?? hrPages[0] ?? resourcePages[0]) : undefined} />
+        ? <Settings onLogout={exit} onClose={crmPages.length || hrPages.length || resourcePages.length || inventoryPages.length || planningPages.length || projectPages.length ? () => setActivePage(crmPages[0] ?? hrPages[0] ?? resourcePages[0] ?? inventoryPages[0] ?? planningPages[0] ?? projectPages[0]) : undefined} />
         : visiblePage ? renderPage() : <p role="status">No business module is available in your current plan and permissions.</p>}
     </Layout>;
   }

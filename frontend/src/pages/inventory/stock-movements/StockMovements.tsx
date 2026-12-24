@@ -1,50 +1,38 @@
-import { useMemo, useState, type FormEvent, useEffect, useRef, type ElementType, type ReactNode, useCallback } from 'react';
+import { useCallback, useEffect, useMemo, useState, type ElementType, type FormEvent } from 'react';
 import {
-  AlertTriangle,
-  ArrowUpDown,
-  Boxes,
+  ArrowDownLeft,
+  ArrowLeftRight,
+  ArrowUpRight,
   CheckCircle2,
-  ChevronDown,
-  Columns3,
-  ChevronLeft,
-  ChevronRight,
-  Filter,
-  Info,
-  LayoutGrid,
-  List,
-  MoreVertical,
-  PackageCheck,
-  PackageX,
-  RefreshCw,
-  Search,
-  Trash2,
+  Eye,
+  Plus,
+  Repeat2,
   X,
-  Check,
 } from 'lucide-react';
-import EmptyBoxIllustration from '../../../components/EmptyBoxIllustration';
 import {
-  getAvailableStock,
-  HARDWARE_CATEGORIES,
-  useProductsStore,
-  type HardwareCategory,
-  type HardwareProduct,
-  type StockStatus,
-} from '../products/productsStore';
+  ANIM, ColumnsMenu, RefreshButton, SortMenu, TOOLBAR_SHELL, ToolbarSearch,
+  useColumns, useRefreshSpin,
+} from './StockMovementToolbar';
+import { useProductsStore } from '../products/productsStore';
+import { api, apiAll, type Envelope, post, requestKey } from '../api';
 
-type SortField = 'available' | 'updated' | 'name';
-type SortDir = 'asc' | 'desc';
-
-interface StockMovementRecord {
-  id: string;
-  date: string;
-  type:
+type MovementType =
   | 'Goods Received'
   | 'Stock Reserved'
   | 'Stock Released'
   | 'Stock Dispatched'
   | 'Stock Returned'
+  | 'Stock Adjustment'
   | 'Warehouse Transfer'
   | 'Project Issue';
+type RecordableMovementType = 'Goods Received' | 'Stock Dispatched' | 'Stock Returned' | 'Project Issue';
+
+interface StockMovementRecord {
+  id: string;
+  date: string;
+  type: MovementType;
+  productName: string;
+  sku: string;
   reference: string;
   warehouse: string;
   quantity: number;
@@ -53,777 +41,44 @@ interface StockMovementRecord {
   remarks: string;
 }
 
-const SAMPLE_MOVEMENTS: StockMovementRecord[] = [
-  {
-    id: 'mv-1',
-    date: '2026-12-08',
-    type: 'Goods Received',
-    reference: 'GRN-2026-041',
-    warehouse: 'Pune Warehouse',
-    quantity: 10,
-    previousStock: 20,
-    updatedStock: 30,
-    remarks: 'Received against PO-2026-021',
-  },
-  {
-    id: 'mv-2',
-    date: '2026-12-09',
-    type: 'Stock Reserved',
-    reference: 'PRJ-1042',
-    warehouse: 'Pune Warehouse',
-    quantity: 5,
-    previousStock: 30,
-    updatedStock: 25,
-    remarks: 'Reserved for Industrial Printer Installation',
-  },
-  {
-    id: 'mv-3',
-    date: '2026-12-10',
-    type: 'Warehouse Transfer',
-    reference: 'TRF-2026-019',
-    warehouse: 'Mumbai Warehouse',
-    quantity: 4,
-    previousStock: 16,
-    updatedStock: 20,
-    remarks: 'Transferred from Pune Warehouse',
-  },
-  {
-    id: 'mv-4',
-    date: '2026-12-11',
-    type: 'Stock Dispatched',
-    reference: 'SO-2026-094',
-    warehouse: 'Mumbai Warehouse',
-    quantity: 2,
-    previousStock: 22,
-    updatedStock: 20,
-    remarks: 'Dispatched to Bharat Precision Gears Ltd',
-  },
+const MOVEMENT_TYPES: MovementType[] = [
+  'Goods Received',
+  'Stock Reserved',
+  'Stock Released',
+  'Stock Dispatched',
+  'Stock Returned',
+  'Stock Adjustment',
+  'Warehouse Transfer',
+  'Project Issue',
 ];
 
-const STATUS_BADGE: Record<StockStatus, string> = {
-  'In Stock': 'bg-emerald-100 text-emerald-700',
-  'Low Stock': 'bg-amber-100 text-amber-800',
-  'Out of Stock': 'bg-red-100 text-red-700',
+const IN_TYPES: MovementType[] = ['Goods Received', 'Stock Released', 'Stock Returned'];
+const OUT_TYPES: MovementType[] = ['Stock Dispatched', 'Project Issue', 'Stock Reserved'];
+const RECORDABLE_TYPES: RecordableMovementType[] = ['Goods Received', 'Stock Dispatched', 'Stock Returned', 'Project Issue'];
+
+const TYPE_BADGE: Record<MovementType, string> = {
+  'Goods Received': 'bg-emerald-50 text-emerald-700 border-emerald-200',
+  'Stock Released': 'bg-sky-50 text-sky-700 border-sky-200',
+  'Stock Returned': 'bg-teal-50 text-teal-700 border-teal-200',
+  'Stock Adjustment': 'bg-violet-50 text-violet-700 border-violet-200',
+  'Stock Reserved': 'bg-amber-50 text-amber-700 border-amber-200',
+  'Stock Dispatched': 'bg-blue-50 text-blue-700 border-blue-200',
+  'Project Issue': 'bg-orange-50 text-orange-700 border-orange-200',
+  'Warehouse Transfer': 'bg-indigo-50 text-indigo-700 border-indigo-200',
 };
 
-function computeRowStock(p: HardwareProduct, warehouseFilter: string) {
-  const physical =
-    warehouseFilter === 'All'
-      ? getAvailableStock(p)
-      : p.warehouseStock.find((w) => w.warehouse === warehouseFilter)?.quantity ?? 0;
-  const reserved = warehouseFilter === 'All' ? p.reservedStock : Math.min(p.reservedStock, physical);
-  const available = Math.max(0, physical - reserved);
-  const status: StockStatus =
-    available <= 0 ? 'Out of Stock' : available < p.minimumStock ? 'Low Stock' : 'In Stock';
-  return { physical, reserved, available, status };
-}
-
-/* ---------- List controls: kanban toggle, actions menu, cards ---------- */
-
-/**
- * ListToolbar — the toolbar from the Contacts page, extracted so every list page
- * (Products, Stock Levels, Stock Movements, Warehouses, ...) gets the exact same
- * design and behaviour:
- *
- *   info line · search · List/Kanban slider · Refresh · Columns · Sort (hover) · ⋮ (Delete / Filter)
- */
-
-type ViewMode = 'list' | 'kanban';
-
-interface SortOption {
-  id: string;
-  label: string;
-}
-
-interface FilterField {
-  key: string;
-  label: string;
-  value: string;
-  options: { value: string; label: string }[];
-  onChange: (value: string) => void;
-}
-
-/** Builds select options with an "All ..." entry on top. */
-const withAll = (allLabel: string, values: readonly string[]) => [
-  { value: 'All', label: allLabel },
-  ...values.map((v) => ({ value: v, label: v })),
-];
-
-/* ───────────────────────── shared bits (copied from Contacts) ───────────────────────── */
-
-type Opt = { id: string; label: string };
-
-const ANIM =
-  'transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md active:translate-y-0 active:scale-95 motion-reduce:transition-none motion-reduce:hover:translate-y-0 disabled:hover:translate-y-0 disabled:hover:shadow-none disabled:active:scale-100';
-
-/** Closes a dropdown on outside click / Escape. Attach the returned ref to the wrapper element. */
-function useDismiss(open: boolean, close: () => void) {
-  const ref = useRef<HTMLDivElement>(null);
-  const closeRef = useRef(close);
-  closeRef.current = close;
-  useEffect(() => {
-    if (!open) return;
-    const onDown = (e: MouseEvent) => {
-      if (!ref.current?.contains(e.target as Node)) closeRef.current();
-    };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') closeRef.current();
-    };
-    document.addEventListener('mousedown', onDown);
-    document.addEventListener('keydown', onKey);
-    return () => {
-      document.removeEventListener('mousedown', onDown);
-      document.removeEventListener('keydown', onKey);
-    };
-  }, [open]);
-  return ref;
-}
-
-/** Dropdown panel for the column picker: search box + checkbox list + footer. */
-function CheckPanel({
-  open,
-  label,
-  options,
-  selected,
-  onToggle,
-  footer,
-  pos,
-}: {
-  open: boolean;
-  label: string;
-  options: Opt[];
-  selected: string[];
-  onToggle: (id: string) => void;
-  footer?: ReactNode;
-  pos: string;
-}) {
-  const [q, setQ] = useState('');
-  const searchRef = useRef<HTMLInputElement>(null);
-  useEffect(() => {
-    if (open) searchRef.current?.focus();
-    else setQ('');
-  }, [open]);
-  const shown = options.filter((o) =>
-    o.label.toLowerCase().includes(q.trim().toLowerCase()),
-  );
-
-  return (
-    <div
-      aria-hidden={!open}
-      className={`absolute ${pos} z-40 w-64 rounded-xl border border-[#DDDBDA] bg-white shadow-xl transition-all duration-200 ease-out motion-reduce:transition-none ${open ? 'visible translate-y-0 scale-100 opacity-100' : 'invisible -translate-y-1 scale-95 opacity-0'
-        }`}
-    >
-      <div className="relative border-b border-[#ECEBEA] px-3 py-2.5">
-        <Search className="pointer-events-none absolute left-5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
-        <input
-          ref={searchRef}
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-          placeholder={label}
-          aria-label={`Search ${label}`}
-          className="h-7 w-full bg-transparent pl-6 text-sm text-[#003985] outline-none placeholder:text-slate-400"
-        />
-      </div>
-
-      <div
-        role="listbox"
-        aria-multiselectable="true"
-        className="max-h-72 space-y-0.5 overflow-y-auto p-1.5 [scrollbar-width:thin]"
-      >
-        {shown.length === 0 && (
-          <p className="px-3 py-4 text-center text-xs text-slate-400">
-            No matches found
-          </p>
-        )}
-        {shown.map((o) => {
-          const on = selected.includes(o.id);
-          return (
-            <button
-              key={o.id}
-              type="button"
-              role="option"
-              aria-selected={on}
-              onClick={() => onToggle(o.id)}
-              className={`flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm transition-colors duration-150 hover:bg-[#E6F1FB] hover:text-[#0176D3] ${on ? 'font-semibold text-[#003985]' : 'text-slate-700'
-                }`}
-            >
-              <span
-                className={`flex h-4 w-4 shrink-0 items-center justify-center rounded border transition-colors duration-150 ${on
-                  ? 'border-[#0176D3] bg-[#0176D3] text-white'
-                  : 'border-[#C9C9C9] bg-white'
-                  }`}
-              >
-                {on && <Check className="h-3 w-3" strokeWidth={3} />}
-              </span>
-              <span className="truncate">{o.label}</span>
-            </button>
-          );
-        })}
-      </div>
-
-      {footer && (
-        <div className="flex items-center justify-between border-t border-[#ECEBEA] px-3 py-2 text-xs">
-          {footer}
-        </div>
-      )}
-    </div>
-  );
-}
-
-const COL_BASE =
-  'inline-flex items-center gap-1.5 rounded-md border px-3 py-2 text-xs font-medium';
-const COL_IDLE = 'border-[#D4D4D4] bg-white text-slate-700 hover:bg-[#F3F3F3]';
-
-/** Columns button + animated, searchable checkbox dropdown. */
-function ColumnsMenu({
-  columns,
-  visible,
-  onToggle,
-}: {
-  columns: readonly string[];
-  visible: string[];
-  onToggle: (label: string) => void;
-}) {
-  const [open, setOpen] = useState(false);
-  const ref = useDismiss(open, () => setOpen(false));
-  const hidden = visible.length < columns.length;
-  const options: Opt[] = columns.map((c) => ({ id: c, label: c }));
-  const toggle = (id: string) => {
-    if (visible.includes(id) && visible.length === 1) return; // keep at least one column
-    onToggle(id);
-  };
-
-  return (
-    <div ref={ref} className="relative">
-      <button
-        type="button"
-        title="Columns"
-        aria-label="Columns"
-        aria-haspopup="listbox"
-        aria-expanded={open}
-        onClick={() => setOpen((v) => !v)}
-        className={`${COL_BASE} ${ANIM} ${open || hidden
-          ? 'border-[#003985] bg-[#E6F1FB] text-[#003985]'
-          : COL_IDLE
-          }`}
-      >
-        <Columns3 className="h-3.5 w-3.5" />
-        Columns
-      </button>
-      <CheckPanel
-        open={open}
-        label="Columns"
-        options={options}
-        selected={visible}
-        onToggle={toggle}
-        pos="right-0 top-full mt-1.5 origin-top-right"
-        footer={
-          <>
-            <span className="text-slate-500">
-              {visible.length} of {columns.length} shown
-            </span>
-            {hidden && (
-              <button
-                type="button"
-                onClick={() =>
-                  columns.filter((c) => !visible.includes(c)).forEach(onToggle)
-                }
-                className="font-semibold text-[#0176D3] hover:underline"
-              >
-                Show all
-              </button>
-            )}
-          </>
-        }
-      />
-    </div>
-  );
-}
-
-/**
- * Column visibility state. Same rules as Contacts: at least one column stays visible
- * and the original column order is preserved when a column is shown again.
- */
-function useListColumns(all: readonly string[]) {
-  const [visible, setVisible] = useState<string[]>([...all]);
-  const toggle = useCallback(
-    (label: string) =>
-      setVisible((prev) => {
-        if (prev.includes(label))
-          return prev.length > 1 ? prev.filter((c) => c !== label) : prev;
-        return all.filter((c) => c === label || prev.includes(c));
-      }),
-    [all],
-  );
-  return { visible, toggle };
-}
-
-/** Fade used by Contacts when switching between List and Kanban. */
-function ViewFade({
-  viewKey,
-  children,
-}: {
-  viewKey: string;
-  children: ReactNode;
-}) {
-  return (
-    <div
-      key={viewKey}
-      style={{ animation: 'viewFade 320ms cubic-bezier(0.4, 0, 0.2, 1)' }}
-    >
-      <style>{`
-        @keyframes viewFade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
-        @media (prefers-reduced-motion: reduce) { [style*="viewFade"] { animation: none !important; } }
-      `}</style>
-      {children}
-    </div>
-  );
-}
-
-/* ───────────────────────── the toolbar ───────────────────────── */
-
-interface ListToolbarProps {
-  /** Search box */
-  searchValue: string;
-  onSearchChange: (value: string) => void;
-  searchPlaceholder?: string;
-
-  /** List / Kanban slider */
-  viewMode: ViewMode;
-  onViewModeChange: (mode: ViewMode) => void;
-
-  /** Called ~700 ms after Refresh is clicked (reset filters, toast, ...). */
-  onRefresh: () => void;
-
-  /** Columns picker */
-  columns: readonly string[];
-  visibleColumns: string[];
-  onToggleColumn: (label: string) => void;
-
-  /** Sort dropdown (single-select, opens on hover) */
-  sortOptions: SortOption[];
-  sortValue: string;
-  onSortChange: (id: string) => void;
-
-  /** ⋮ menu → Filter panel */
-  filterTitle: string;
-  filterFields: FilterField[];
-  onClearFilters: () => void;
-
-  /** ⋮ menu → Delete */
-  selectedCount: number;
-  onDelete: () => void;
-  onNotify: (message: string) => void;
-
-  /** Info line: "N items • Sorted by X • Filtered by Y • Updated …" */
-  itemCount: number;
-  entityPlural: string; // e.g. "products"
-  entitySingular: string; // e.g. "product"
-}
-
-function ListToolbar({
-  searchValue,
-  onSearchChange,
-  searchPlaceholder = 'Search this list...',
-  viewMode,
-  onViewModeChange,
-  onRefresh,
-  columns,
-  visibleColumns,
-  onToggleColumn,
-  sortOptions,
-  sortValue,
-  onSortChange,
-  filterTitle,
-  filterFields,
-  onClearFilters,
-  selectedCount,
-  onDelete,
-  onNotify,
-  itemCount,
-  entityPlural,
-  entitySingular,
-}: ListToolbarProps) {
-  const [showSortMenu, setShowSortMenu] = useState(false);
-  const [showMoreMenu, setShowMoreMenu] = useState(false);
-  const [showFilterPanel, setShowFilterPanel] = useState(false);
-  const [isRefreshing, setIsRefreshing] = useState(false);
-  const [lastUpdatedLabel, setLastUpdatedLabel] = useState(
-    'Updated a few seconds ago',
-  );
-  const [draft, setDraft] = useState<Record<string, string>>({});
-
-  const sortRef = useDismiss(showSortMenu, () => setShowSortMenu(false));
-  const moreRef = useDismiss(showMoreMenu || showFilterPanel, () => {
-    setShowMoreMenu(false);
-    setShowFilterPanel(false);
-  });
-
-  const activeFilterValues = filterFields
-    .filter((f) => f.value !== 'All')
-    .map((f) => f.value);
-  const hasActiveFilters =
-    searchValue.trim() !== '' || activeFilterValues.length > 0;
-  const sortLabel =
-    sortOptions.find((o) => o.id === sortValue)?.label ?? sortOptions[0]?.label;
-
-  const triggerRefresh = () => {
-    if (isRefreshing) return;
-    setIsRefreshing(true);
-    setTimeout(() => {
-      onRefresh();
-      setLastUpdatedLabel('Updated just now');
-      setIsRefreshing(false);
-    }, 700);
-  };
-
-  const openFilterPanel = () => {
-    setDraft(Object.fromEntries(filterFields.map((f) => [f.key, f.value])));
-    setShowMoreMenu(false);
-    setShowFilterPanel(true);
-  };
-
-  return (
-    <div>
-      {/* Info line */}
-      <p className="mt-1 text-xs text-[#5C5C5C]">
-        {itemCount} items &bull; Sorted by {sortLabel} &bull; Filtered by{' '}
-        {activeFilterValues.length > 0
-          ? activeFilterValues.join(', ')
-          : `All ${entityPlural}`}{' '}
-        &bull; {lastUpdatedLabel}
-      </p>
-
-      {/* Toolbar */}
-      <div className="mt-3 flex flex-col gap-3 rounded-lg border border-[#D4D4D4] bg-white px-3 py-3 shadow-sm sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:px-4">
-        <div className="relative w-full min-w-0 sm:min-w-[220px] sm:flex-1 sm:max-w-md">
-          <Search className="absolute left-3 top-2.5 h-3.5 w-3.5 text-slate-400" />
-          <input
-            type="text"
-            value={searchValue}
-            onChange={(e) => onSearchChange(e.target.value)}
-            placeholder={searchPlaceholder}
-            className="w-full rounded-md border border-[#D4D4D4] bg-white py-2 pl-9 pr-3 text-xs text-slate-800 placeholder:text-slate-400 focus:border-[#003985] focus:outline-none"
-          />
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          {/* List / Kanban slider */}
-          <div className="relative inline-flex rounded-md border border-[#D4D4D4] bg-white p-0.5">
-            <span
-              aria-hidden="true"
-              className={`absolute left-0.5 top-0.5 h-[calc(100%-4px)] w-[calc(50%-2px)] rounded-[4px] bg-[#003985] shadow-xs transition-transform duration-300 ease-[cubic-bezier(0.4,0,0.2,1)] ${viewMode === 'kanban' ? 'translate-x-full' : 'translate-x-0'}`}
-            />
-            <button
-              type="button"
-              onClick={() => onViewModeChange('list')}
-              title="List View"
-              aria-pressed={viewMode === 'list'}
-              className={`relative z-10 inline-flex w-[88px] items-center justify-center gap-1.5 py-2 text-xs font-medium transition-colors duration-300 ${viewMode === 'list' ? 'text-white' : 'text-[#003985] hover:text-[#005e85]'}`}
-            >
-              <List size={14} />
-              List
-            </button>
-            <button
-              type="button"
-              onClick={() => onViewModeChange('kanban')}
-              title="Kanban View"
-              aria-pressed={viewMode === 'kanban'}
-              className={`relative z-10 inline-flex w-[88px] items-center justify-center gap-1.5 py-2 text-xs font-medium transition-colors duration-300 ${viewMode === 'kanban' ? 'text-white' : 'text-[#003985] hover:text-[#005e85]'}`}
-            >
-              <LayoutGrid size={14} />
-              Kanban
-            </button>
-          </div>
-
-          {/* Refresh */}
-          <button
-            type="button"
-            onClick={triggerRefresh}
-            title="Refresh"
-            className={`group inline-flex items-center gap-1.5 rounded-md border border-[#D4D4D4] bg-white px-3 py-2 text-xs font-medium text-slate-700 hover:bg-[#F3F3F3] ${ANIM}`}
-          >
-            <RefreshCw
-              className={`h-3.5 w-3.5 transition-transform duration-500 group-hover:rotate-180 ${isRefreshing ? 'animate-spin' : ''}`}
-            />
-            Refresh
-          </button>
-
-          {/* Columns */}
-          <ColumnsMenu
-            columns={columns}
-            visible={visibleColumns}
-            onToggle={onToggleColumn}
-          />
-
-          {/* Sort */}
-          <div
-            ref={sortRef}
-            className="relative"
-            onMouseEnter={() => {
-              setShowSortMenu(true);
-              setShowMoreMenu(false);
-              setShowFilterPanel(false);
-            }}
-            onMouseLeave={() => setShowSortMenu(false)}
-          >
-            <button
-              type="button"
-              onClick={() => setShowSortMenu(true)}
-              title="Sort"
-              aria-haspopup="menu"
-              aria-expanded={showSortMenu}
-              className={`inline-flex items-center gap-1.5 rounded-md border border-[#D4D4D4] bg-white px-3 py-2 text-xs font-medium text-slate-700 hover:bg-[#F3F3F3] ${ANIM}`}
-            >
-              <ArrowUpDown className="h-3.5 w-3.5" />
-              Sort
-              <ChevronDown className="h-3.5 w-3.5" />
-            </button>
-            {showSortMenu && (
-              <div className="absolute right-0 top-9 z-40 w-48 rounded-xl border border-[#DDDBDA] bg-[#FFFFFF] py-1 shadow-xl before:absolute before:-top-2 before:left-0 before:h-2 before:w-full before:content-['']">
-                {sortOptions.map((opt) => (
-                  <button
-                    key={opt.id}
-                    type="button"
-                    onClick={() => {
-                      onSortChange(opt.id);
-                      setShowSortMenu(false);
-                    }}
-                    className={`block w-full px-3 py-1.5 text-left text-xs ${sortValue === opt.id
-                      ? 'bg-[#ED691D] font-semibold text-white'
-                      : 'text-[#003985] hover:bg-[#F4F6F9]'
-                      }`}
-                  >
-                    {opt.label}
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-
-          {/* Three-dots menu (Delete, Filter) */}
-          <div ref={moreRef} className="relative">
-            <button
-              type="button"
-              onClick={() => {
-                setShowMoreMenu((prev) => !prev);
-                setShowSortMenu(false);
-                setShowFilterPanel(false);
-              }}
-              title="More options"
-              aria-label="More options"
-              aria-haspopup="menu"
-              aria-expanded={showMoreMenu}
-              className={`inline-flex items-center justify-center rounded-md border px-2.5 py-2 text-xs font-medium ${ANIM} ${hasActiveFilters || selectedCount > 0
-                ? 'border-[#003985] bg-[#003985]/5 text-[#003985]'
-                : 'border-[#D4D4D4] bg-white text-slate-700 hover:bg-[#F3F3F3]'
-                }`}
-            >
-              <MoreVertical className="h-4 w-4" />
-            </button>
-
-            {showMoreMenu && (
-              <div className="absolute right-0 top-10 z-40 w-48 overflow-hidden rounded-xl border border-[#DDDBDA] bg-[#FFFFFF] py-1 shadow-xl">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setShowMoreMenu(false);
-                    if (selectedCount === 0) {
-                      onNotify(`Select at least one ${entitySingular} to delete.`);
-                      return;
-                    }
-                    onDelete();
-                  }}
-                  className={`flex w-full items-center gap-2.5 px-3.5 py-2 text-left text-xs font-medium ${selectedCount > 0
-                    ? 'text-red-600 hover:bg-red-50'
-                    : 'text-slate-400 hover:bg-[#F4F6F9]'
-                    }`}
-                >
-                  <Trash2 className="h-3.5 w-3.5" />
-                  <span>Delete{selectedCount > 0 ? ` (${selectedCount})` : ''}</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={openFilterPanel}
-                  className="flex w-full items-center gap-2.5 border-t border-[#F1F1F1] px-3.5 py-2 text-left text-xs font-medium text-[#003985] hover:bg-[#F4F6F9]"
-                >
-                  <Filter className="h-3.5 w-3.5" />
-                  <span>Filter</span>
-                </button>
-              </div>
-            )}
-
-            {showFilterPanel && (
-              <div className="absolute right-0 top-10 z-40 w-72 rounded-xl border border-[#DDDBDA] bg-[#FFFFFF] p-4 shadow-xl">
-                <div className="mb-2 flex items-center justify-between">
-                  <p className="text-xs font-bold text-[#003985]">{filterTitle}</p>
-                  <button
-                    type="button"
-                    onClick={() => setShowFilterPanel(false)}
-                    aria-label="Close filters"
-                    className="text-slate-400 hover:text-[#003985]"
-                  >
-                    <X className="h-3.5 w-3.5" />
-                  </button>
-                </div>
-                <div className="space-y-2.5 text-xs">
-                  {filterFields.map((f) => (
-                    <select
-                      key={f.key}
-                      value={draft[f.key] ?? f.value}
-                      onChange={(e) =>
-                        setDraft((d) => ({ ...d, [f.key]: e.target.value }))
-                      }
-                      aria-label={f.label}
-                      className="w-full rounded-lg border border-[#DDDBDA] bg-white px-2.5 py-1.5"
-                    >
-                      {f.options.map((o) => (
-                        <option key={o.value} value={o.value}>
-                          {o.label}
-                        </option>
-                      ))}
-                    </select>
-                  ))}
-                </div>
-                <div className="mt-3 flex justify-end gap-2">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      onClearFilters();
-                      setShowFilterPanel(false);
-                    }}
-                    className="rounded-lg px-3 py-1 text-xs font-semibold text-slate-600"
-                  >
-                    Clear Filters
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      filterFields.forEach((f) => f.onChange(draft[f.key] ?? f.value));
-                      setShowFilterPanel(false);
-                    }}
-                    className="rounded-lg bg-[#ED691D] px-3 py-1 text-xs font-semibold text-white"
-                  >
-                    Apply Filters
-                  </button>
-                </div>
-              </div>
-            )}
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-const TOOLBAR_COLUMNS = ['Product Name', 'Part Number', 'SKU', 'Product Category', 'Warehouse', 'Available Stock', 'Reserved Stock', 'Minimum Stock', 'Stock Status', 'Last Updated'] as const;
-
-const SORT_OPTIONS: SortOption[] = [
-  { id: 'name-asc', label: 'Product Name (A-Z)' },
-  { id: 'name-desc', label: 'Product Name (Z-A)' },
-  { id: 'available-asc', label: 'Available Stock (Low to High)' },
-  { id: 'available-desc', label: 'Available Stock (High to Low)' },
-  { id: 'updated-desc', label: 'Recently Updated' },
-  { id: 'updated-asc', label: 'Oldest Updated' },
-];
-
-const TOP_BARS = ['border-t-[#003985]', 'border-t-[#ED691D]', 'border-t-[#FBBB0D]'];
-
-function KanbanBoard<T>({
-  columns,
-  items,
-  getId,
-  getColumn,
-  selectedIds,
-  onToggle,
-  onOpen,
-  renderCard,
-}: {
-  columns: readonly string[];
-  items: T[];
-  getId: (item: T) => string;
-  getColumn: (item: T) => string;
-  selectedIds: string[];
-  onToggle: (id: string) => void;
-  onOpen: (item: T) => void;
-  renderCard: (item: T) => ReactNode;
-}) {
-  return (
-    <div className="flex gap-3 overflow-x-auto pb-2">
-      {columns.map((column, idx) => {
-        const rows = items.filter((item) => getColumn(item) === column);
-        return (
-          <div
-            key={column}
-            className={`flex min-h-[340px] min-w-[240px] flex-1 flex-col rounded-xl border border-[#DDDBDA] border-t-4 ${TOP_BARS[idx % TOP_BARS.length]} bg-[#F4F6F9] p-3 shadow-xs`}
-          >
-            <div className="mb-2.5 flex items-center justify-between gap-2 px-1">
-              <span className="text-xs font-bold text-[#003985]">{column}</span>
-              <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-white px-1.5 text-[11px] font-bold text-[#003985] shadow-xs">
-                {rows.length}
-              </span>
-            </div>
-            <div className="flex flex-1 flex-col gap-2">
-              {rows.length === 0 ? (
-                <div className="flex flex-1 items-center justify-center rounded-lg border border-dashed border-[#D4D4D4] bg-white/50 py-6 text-xs text-slate-400">
-                  No records
-                </div>
-              ) : (
-                rows.map((item) => {
-                  const id = getId(item);
-                  return (
-                    <div
-                      key={id}
-                      className="flex items-start gap-2 rounded-xl border border-[#DDDBDA] bg-white p-3 shadow-xs hover:border-[#003985]/40 hover:shadow-md"
-                    >
-                      <input
-                        type="checkbox"
-                        checked={selectedIds.includes(id)}
-                        onChange={() => onToggle(id)}
-                        aria-label={`Select ${id}`}
-                        className="mt-0.5"
-                      />
-                      <button type="button" onClick={() => onOpen(item)} className="min-w-0 flex-1 text-left text-[11px] text-[#5C5C5C]">
-                        {renderCard(item)}
-                      </button>
-                    </div>
-                  );
-                })
-              )}
-            </div>
-          </div>
-        );
-      })}
-    </div>
-  );
-}
-
-function ConfirmDelete({
-  message,
-  onCancel,
-  onConfirm,
-}: {
-  message: string;
-  onCancel: () => void;
-  onConfirm: () => void;
-}) {
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
-      <div className="w-full max-w-sm rounded-2xl bg-white p-5 shadow-xl">
-        <h3 className="mb-1 text-base font-bold text-[#003985]">Delete selected records?</h3>
-        <p className="mb-4 text-xs text-[#5C5C5C]">{message}</p>
-        <div className="flex justify-end gap-2">
-          <button type="button" onClick={onCancel} className="rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-100">
-            Cancel
-          </button>
-          <button type="button" onClick={onConfirm} className="rounded-lg bg-red-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-red-700">
-            Delete
-          </button>
-        </div>
-      </div>
-    </div>
-  );
-}
+const COLUMNS = [
+  'Date',
+  'Movement ID',
+  'Product',
+  'Movement Type',
+  'Reference',
+  'Warehouse',
+  'Quantity',
+  'Previous Stock',
+  'Updated Stock',
+  'Remarks',
+] as const;
 
 const KPI_TONES = {
   blue: { background: '#E6F1FB', color: '#0C447C' },
@@ -833,7 +88,17 @@ const KPI_TONES = {
   red: { background: '#FDECEC', color: '#991B1B' },
 };
 
-/** Summary card with the same design and hover animation as the Employees page. */
+function formatIstDate(value: string): string {
+  if (!value) return '—';
+  const dateOnly = /^\d{4}-\d{2}-\d{2}$/.test(value);
+  const date = new Date(dateOnly ? `${value}T12:00:00+05:30` : value);
+  if (Number.isNaN(date.getTime())) return value;
+  return new Intl.DateTimeFormat('en-IN', {
+    timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short', year: 'numeric',
+    ...(dateOnly ? {} : { hour: '2-digit', minute: '2-digit', hour12: true }),
+  }).format(date) + (dateOnly ? '' : ' IST');
+}
+
 function KpiCard({
   label,
   value,
@@ -862,196 +127,180 @@ function KpiCard({
   );
 }
 
-/* ---------- Centered details popup ---------- */
-
-const TILE_TONES = {
-  blue: 'bg-[#E6F1FB] text-[#0C447C]',
-  green: 'bg-[#E1F5EE] text-[#085041]',
-  amber: 'bg-[#FEF3C7] text-[#92400E]',
-  orange: 'bg-[#FDEBDD] text-[#9A3F10]',
-};
-
-function StatTile({ label, value, tone }: { label: string; value: ReactNode; tone: keyof typeof TILE_TONES }) {
-  return (
-    <div className={`rounded-xl p-3 ${TILE_TONES[tone]}`}>
-      <div className="text-[11px] font-medium">{label}</div>
-      <div className="mt-1 text-base font-bold tabular-nums">{value}</div>
-    </div>
-  );
-}
-
-function DetailModal({
-  title,
-  subtitle,
-  badge,
-  width,
-  actionLabel,
-  onAction,
-  onClose,
-  children,
-}: {
-  title: string;
-  subtitle: string;
-  badge: string;
-  width: string;
-  actionLabel: string;
-  onAction: () => void;
-  onClose: () => void;
-  children: ReactNode;
-}) {
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm" onClick={onClose}>
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label={title}
-        onClick={(e) => e.stopPropagation()}
-        className={`flex max-h-[90vh] w-full ${width} flex-col overflow-hidden rounded-2xl bg-white shadow-2xl`}
-      >
-        <div className="flex items-start justify-between gap-3 border-b-4 border-[#FBBB0D] bg-[#005e85] px-5 py-4 text-white">
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
-              <h2 className="text-lg font-bold">{title}</h2>
-              <span className="rounded-full bg-white px-2.5 py-0.5 text-[10px] font-bold text-[#005e85]">{badge}</span>
-            </div>
-            <p className="mt-1 text-xs text-white/80">{subtitle}</p>
-          </div>
-          <button type="button" onClick={onClose} aria-label="Close" className="rounded-lg p-1.5 text-white hover:bg-white/15">
-            <X size={18} />
-          </button>
-        </div>
-        <div className="flex-1 space-y-5 overflow-y-auto p-5 text-xs">{children}</div>
-        <div className="flex justify-end gap-2 border-t border-slate-200 bg-[#F8FAFC] px-5 py-3">
-          <button type="button" onClick={onClose} className="rounded-lg px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-200">
-            Close
-          </button>
-          <button type="button" onClick={onAction} className="rounded-lg bg-[#ED691D] px-4 py-2 text-xs font-semibold text-white hover:bg-[#d85b14]">
-            {actionLabel}
-          </button>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-export default function StockLevels() {
+export default function StockMovements() {
   const store = useProductsStore();
+  const [movements, setMovements] = useState<StockMovementRecord[]>([]);
+  const [warehouseOptions, setWarehouseOptions] = useState<{ id: string; name: string }[]>([]);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [search, setSearch] = useState('');
+  const [typeFilter, setTypeFilter] = useState<'All' | MovementType>('All');
+  const [warehouseFilter, setWarehouseFilter] = useState('All');
+  const [sortKey, setSortKey] = useState<'date' | 'id' | 'productName' | 'quantity'>('date');
+  const [sortDir, setSortDir] = useState<'asc' | 'desc'>('desc');
+
+  const [detailMovement, setDetailMovement] = useState<StockMovementRecord | null>(null);
+  const [createOpen, setCreateOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
+
+  // Record Movement form
+  const [formType, setFormType] = useState<RecordableMovementType>('Goods Received');
+  const [formProduct, setFormProduct] = useState('');
+  const [formWarehouse, setFormWarehouse] = useState('');
+  const [formReference, setFormReference] = useState('');
+  const [formQuantity, setFormQuantity] = useState('');
+  const [formRemarks, setFormRemarks] = useState('');
+  const [formError, setFormError] = useState<string | null>(null);
+
+  const { visible, toggle: toggleCol } = useColumns(COLUMNS);
+  const { spinning, run: runRefresh } = useRefreshSpin();
 
   const notify = (msg: string) => {
     setToast(msg);
-    setTimeout(() => setToast(null), 2600);
+    window.setTimeout(() => setToast(null), 3000);
   };
 
-  const [search, setSearch] = useState('');
-  const [categoryFilter, setCategoryFilter] = useState<'All' | HardwareCategory>('All');
-  const [warehouseFilter, setWarehouseFilter] = useState('All');
-  const [statusFilter, setStatusFilter] = useState<'All' | StockStatus>('All');
-  const [sortField, setSortField] = useState<SortField>('name');
-  const [sortDir, setSortDir] = useState<SortDir>('asc');
-  const [page, setPage] = useState(1);
-  const [perPage, setPerPage] = useState(10);
-  const { visible: visibleCols, toggle: toggleCol } = useListColumns(TOOLBAR_COLUMNS);
-  const show = (c: string) => visibleCols.includes(c);
-  const [viewMode, setViewMode] = useState<ViewMode>('list');
-  const [confirmOpen, setConfirmOpen] = useState(false);
-  const [selectedIds, setSelectedIds] = useState<string[]>([]);
-  const toggleOne = (id: string) =>
-    setSelectedIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
-  const [rowMenuId, setRowMenuId] = useState<string | null>(null);
+  const refreshMovements = useCallback(async () => {
+    const [movementResponse, warehouseResponse] = await Promise.all([
+      api<Envelope<any>>('/api/v1/stock-movements?pageSize=1000'),
+      apiAll<any>('/api/v1/inventory/warehouses'),
+    ]);
+    const lines = movementResponse.timeline_items ?? [];
+    const toMovementType = (row: any): MovementType => {
+      const kind = String(row.movement_type ?? '').toLowerCase().replace(/[ -]+/g, '_');
+      const module = String(row.source_module ?? '').toLowerCase();
+      if (kind === 'stock_in') return 'Goods Received';
+      if (kind === 'stock_out') return module === 'projects' ? 'Project Issue' : 'Stock Dispatched';
+      if (kind === 'stock_reserved') return 'Stock Reserved';
+      if (kind === 'stock_released') return 'Stock Released';
+      if (kind === 'return' || kind === 'customer_return') return 'Stock Returned';
+      if (kind === 'adjustment' || kind === 'stock_adjustment') return 'Stock Adjustment';
+      if (kind.startsWith('transfer')) return 'Warehouse Transfer';
+      const event = String(row.event_type ?? '').toLowerCase().replace(/[ -]+/g, '_');
+      if (event === 'sales_dispatch' || event === 'stock_dispatched') return 'Stock Dispatched';
+      if (event === 'project_issue') return 'Project Issue';
+      if (event === 'goods_received' || event === 'stock_in') return 'Goods Received';
+      if (event === 'customer_return' || event === 'stock_returned') return 'Stock Returned';
+      if (event === 'stock_reserved') return 'Stock Reserved';
+      if (event === 'stock_released') return 'Stock Released';
+      if (event.includes('transfer')) return 'Warehouse Transfer';
+      if (event.includes('adjustment')) return 'Stock Adjustment';
+      return 'Goods Received';
+    };
+    setMovements(lines.map((row: any) => ({
+      id: String(row.movement_id ?? row.movementId ?? ''), date: row.created_at ?? row.createdAt ?? '',
+      type: toMovementType(row),
+      productName: row.product_name ?? row.productName ?? 'Unknown product', sku: row.product_sku ?? row.productSku ?? '',
+      reference: row.document_number ?? row.reference_number ?? row.referenceNumber ?? '',
+      warehouse: row.warehouse_name ?? row.warehouseName ?? '', quantity: Number(row.quantity ?? 0),
+      previousStock: Number(row.previous_stock ?? row.previousStock ?? 0),
+      updatedStock: Number(row.updated_stock ?? row.updatedStock ?? 0), remarks: row.remark ?? '',
+    })));
+    setWarehouseOptions((warehouseResponse.items ?? []).map((row: any) => ({ id: String(row.id), name: String(row.name ?? row.warehouse_name ?? '') })).filter((row: any) => row.id && row.name));
+    setLoadError(null);
+  }, []);
 
-  const [detailProduct, setDetailProduct] = useState<HardwareProduct | null>(null);
-  const [minStockProduct, setMinStockProduct] = useState<HardwareProduct | null>(null);
-  const [minStockInput, setMinStockInput] = useState('');
+  useEffect(() => { void refreshMovements().catch((error) => setLoadError(error instanceof Error ? error.message : 'Could not load stock movements.')); }, [refreshMovements]);
+  useEffect(() => {
+    if (!warehouseOptions.some((warehouse) => warehouse.id === formWarehouse)) setFormWarehouse(warehouseOptions[0]?.id ?? '');
+  }, [warehouseOptions, formWarehouse]);
 
-  const warehouses = useMemo(() => {
-    const set = new Set<string>();
-    store.hardware.forEach((p) => p.warehouseStock.forEach((w) => set.add(w.warehouse)));
-    return Array.from(set);
+  const productOptions = useMemo(() => {
+    const fromStore = store.hardware.filter((p) => p.productType !== 'Service').map((p) => ({ id: p.id, name: p.productName, sku: p.sku }));
+    return fromStore;
   }, [store.hardware]);
-
-  const enriched = useMemo(() => {
-    return store.hardware.map((p) => {
-      const calc = computeRowStock(p, warehouseFilter);
-      const warehouseLabel =
-        warehouseFilter === 'All'
-          ? p.warehouseStock.map((w) => w.warehouse).join(', ')
-          : warehouseFilter;
-      return { product: p, ...calc, warehouseLabel };
-    });
-  }, [store.hardware, warehouseFilter]);
+  const selectedProduct = store.hardware.find((product) => product.id === formProduct);
+  const selectedWarehouseName = warehouseOptions.find((warehouse) => warehouse.id === formWarehouse)?.name;
+  const selectedWarehouseStock = selectedProduct?.warehouseStock.find((row) => row.warehouse === selectedWarehouseName);
+  const availableQuantity = Math.max(0, (selectedWarehouseStock?.quantity ?? 0) - (selectedWarehouseStock?.reservedQuantity ?? 0));
+  const isStockOutMovement = formType === 'Stock Dispatched' || formType === 'Project Issue';
+  const enteredQuantity = Number(formQuantity);
+  const exceedsAvailableStock = isStockOutMovement && formQuantity !== '' && enteredQuantity > availableQuantity;
 
   const kpi = useMemo(() => {
-    const total = enriched.length;
-    const inStock = enriched.filter((r) => r.status === 'In Stock').length;
-    const lowStock = enriched.filter((r) => r.status === 'Low Stock').length;
-    const outOfStock = enriched.filter((r) => r.status === 'Out of Stock').length;
-    return { total, inStock, lowStock, outOfStock };
-  }, [enriched]);
-
-  const lowStockAlerts = useMemo(
-    () => enriched.filter((r) => r.status === 'Low Stock' || r.status === 'Out of Stock'),
-    [enriched]
-  );
+    const total = movements.length;
+    const stockIn = movements
+      .filter((m) => IN_TYPES.includes(m.type))
+      .reduce((sum, m) => sum + m.quantity, 0);
+    const stockOut = movements
+      .filter((m) => OUT_TYPES.includes(m.type))
+      .reduce((sum, m) => sum + m.quantity, 0);
+    const transfers = movements.filter((m) => m.type === 'Warehouse Transfer').length;
+    return { total, stockIn, stockOut, transfers };
+  }, [movements]);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return enriched
-      .filter((r) => {
-        if (categoryFilter !== 'All' && r.product.category !== categoryFilter) return false;
-        if (statusFilter !== 'All' && r.status !== statusFilter) return false;
-        if (
-          q &&
-          !r.product.productName.toLowerCase().includes(q) &&
-          !r.product.partNumber.toLowerCase().includes(q) &&
-          !r.product.sku.toLowerCase().includes(q)
-        ) {
-          return false;
-        }
-        return true;
+    return movements
+      .filter((m) => {
+        if (typeFilter !== 'All' && m.type !== typeFilter) return false;
+        if (warehouseFilter !== 'All' && m.warehouse !== warehouseFilter) return false;
+        if (!q) return true;
+        return (
+          m.id.toLowerCase().includes(q) ||
+          m.productName.toLowerCase().includes(q) ||
+          m.sku.toLowerCase().includes(q) ||
+          m.reference.toLowerCase().includes(q) ||
+          m.warehouse.toLowerCase().includes(q) ||
+          m.type.toLowerCase().includes(q) ||
+          m.remarks.toLowerCase().includes(q)
+        );
       })
       .sort((a, b) => {
-        const dir = sortDir === 'asc' ? 1 : -1;
-        if (sortField === 'available') return (a.available - b.available) * dir;
-        if (sortField === 'updated') return a.product.dateCreated.localeCompare(b.product.dateCreated) * dir;
-        return a.product.productName.localeCompare(b.product.productName) * dir;
+        let cmp = 0;
+        if (sortKey === 'quantity') cmp = a.quantity - b.quantity;
+        else cmp = a[sortKey].localeCompare(b[sortKey]);
+        return sortDir === 'asc' ? cmp : -cmp;
       });
-  }, [enriched, search, categoryFilter, statusFilter, sortField, sortDir]);
+  }, [movements, search, typeFilter, warehouseFilter, sortKey, sortDir]);
 
-  const totalPages = Math.max(1, Math.ceil(filtered.length / perPage));
-  const safePage = Math.min(page, totalPages);
-  const pageRows = filtered.slice((safePage - 1) * perPage, safePage * perPage);
-
-  const pageIds = pageRows.map((r) => r.product.id);
-
-  const resetFilters = () => {
-    setSearch('');
-    setCategoryFilter('All');
-    setWarehouseFilter('All');
-    setStatusFilter('All');
-    setPage(1);
-  };
-
-  const openMinStockModal = (p: HardwareProduct) => {
-    setMinStockProduct(p);
-    setMinStockInput(String(p.minimumStock));
-  };
-
-  const saveMinStock = (e: FormEvent) => {
+  const handleRecordMovement = async (e: FormEvent) => {
     e.preventDefault();
-    if (!minStockProduct) return;
-    const val = Number(minStockInput);
-    if (Number.isNaN(val) || val < 0) return;
-    store.updateHardware(minStockProduct.id, { minimumStock: val });
-    notify(`Minimum stock updated for ${minStockProduct.productName}.`);
-    setMinStockProduct(null);
+    const qty = Number(formQuantity);
+    const chosen = productOptions.find((p) => p.id === formProduct);
+    if (!chosen) {
+      setFormError('Please select a product.');
+      return;
+    }
+    if (!formReference.trim()) {
+      setFormError('Reference number is required.');
+      return;
+    }
+    if (Number.isNaN(qty) || qty <= 0) {
+      setFormError('Quantity must be greater than zero.');
+      return;
+    }
+    if (isStockOutMovement && qty > availableQuantity) {
+      setFormError(`Only ${availableQuantity} ${selectedProduct?.unit ?? 'units'} are available in this warehouse. Enter ${availableQuantity} or less.`);
+      return;
+    }
+
+    const movementType = formType === 'Goods Received' ? 'stock_in' : formType === 'Stock Returned' ? 'return' : 'stock_out';
+    const sourceModule = formType === 'Project Issue' ? 'projects' : formType === 'Stock Dispatched' ? 'sales' : 'inventory';
+    try {
+      const result = await api<Envelope<any>>('/api/v1/stock-movements', post({
+        movement_type: movementType,
+        source_module: sourceModule,
+        source_record_id: formReference.trim(),
+        document_number: formReference.trim(),
+        remark: formRemarks.trim() || `${formType} recorded from Inventory`,
+        items: [{ product_id: chosen.id, warehouse_id: formWarehouse, quantity: qty }],
+      }, requestKey()));
+      await Promise.all([refreshMovements(), store.refresh()]);
+      setCreateOpen(false); setFormReference(''); setFormQuantity(''); setFormRemarks(''); setFormError(null);
+      notify(`Movement ${result.item?.id ?? ''} recorded.`);
+    } catch (cause) {
+      const message = cause instanceof Error ? cause.message : 'Could not record stock movement.';
+      setFormError(/would make on-hand stock negative|consume stock reserved/i.test(message)
+        ? `Quantity exceeds available stock. Only ${availableQuantity} ${selectedProduct?.unit ?? 'units'} are available in this warehouse.`
+        : message);
+    }
   };
 
   return (
     <div className="space-y-4">
       {toast && (
         <div className="fixed bottom-5 right-5 z-50 flex items-center gap-2 rounded-lg bg-[#003985] px-4 py-2.5 text-xs font-semibold text-white shadow-lg">
-          <CheckCircle2 size={15} className="text-[#ED691D]" />
+          <CheckCircle2 className="h-4 w-4 text-[#ED691D]" />
           <span>{toast}</span>
         </div>
       )}
@@ -1060,507 +309,423 @@ export default function StockLevels() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#005e85] text-white">
-            <Boxes className="h-5 w-5" />
+            <ArrowLeftRight className="h-5 w-5" />
           </div>
           <div>
-            <h1 className="text-lg font-bold text-[#003985]">Stock Levels</h1>
+            <h1 className="text-lg font-bold text-[#003985]">Stock Movements</h1>
             <p className="text-xs text-slate-500">
-              Monitor physical, reserved, and available hardware stock across warehouses
+              Track every stock inflow, outflow, reservation, and warehouse transfer
             </p>
           </div>
         </div>
+
+        <button
+          type="button"
+          onClick={() => {
+            setFormProduct(productOptions[0]?.id ?? '');
+            setFormError(null);
+            setCreateOpen(true);
+          }}
+          className={`inline-flex items-center gap-1.5 rounded-md bg-[#ED691D] px-3.5 py-2 text-xs font-medium text-white hover:bg-[#d85c15] ${ANIM}`}
+        >
+          <Plus className="h-3.5 w-3.5" /> Record Movement
+        </button>
       </div>
 
       {/* 4 Summary KPI Cards */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <KpiCard label="Total Products" value={kpi.total} tone="blue" Icon={Boxes} />
-        <KpiCard label="In Stock" value={kpi.inStock} tone="green" Icon={PackageCheck} />
-        <KpiCard label="Low Stock" value={kpi.lowStock} tone="amber" Icon={AlertTriangle} />
-        <KpiCard label="Out of Stock" value={kpi.outOfStock} tone="red" Icon={PackageX} />
+        <KpiCard label="Total Movements" value={kpi.total} tone="blue" Icon={ArrowLeftRight} />
+        <KpiCard label="Stock In (Qty)" value={kpi.stockIn} tone="green" Icon={ArrowDownLeft} />
+        <KpiCard label="Stock Out (Qty)" value={kpi.stockOut} tone="amber" Icon={ArrowUpRight} />
+        <KpiCard label="Warehouse Transfers" value={kpi.transfers} tone="orange" Icon={Repeat2} />
       </div>
 
-      {/* Low Stock Alerts Strip */}
-      {lowStockAlerts.length > 0 && (
-        <div className="rounded-xl border border-amber-200 bg-amber-50/70 p-3">
-          <div className="mb-2 flex items-center gap-2 text-xs font-bold text-amber-900">
-            <AlertTriangle size={14} className="text-[#ED691D]" />
-            <span>Low Stock &amp; Replenishment Alerts ({lowStockAlerts.length})</span>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            {lowStockAlerts.map((a) => (
-              <button
-                key={a.product.id}
-                type="button"
-                onClick={() => setDetailProduct(a.product)}
-                className="inline-flex items-center gap-2 rounded-lg border border-amber-200 bg-white px-2.5 py-1.5 text-left text-[11px] shadow-xs hover:border-[#ED691D]"
-              >
-                <span className="font-semibold text-[#003985]">{a.product.productName}</span>
-                <span className="text-slate-400">({a.product.sku})</span>
-                <span className="font-bold text-amber-800">
-                  Avail: {a.available} / Min: {a.product.minimumStock}
-                </span>
-                <span className={`rounded-full px-1.5 py-0.5 text-[10px] font-semibold ${STATUS_BADGE[a.status]}`}>
-                  {a.status}
-                </span>
-              </button>
+      {/* Shared CRM Toolbar */}
+      <div className={TOOLBAR_SHELL}>
+        <ToolbarSearch
+          value={search}
+          onChange={setSearch}
+          placeholder="Search movement ID, product, SKU, reference, warehouse..."
+        />
+        <div className="flex flex-wrap items-center gap-2">
+          <select
+            value={typeFilter}
+            onChange={(e) => setTypeFilter(e.target.value as 'All' | MovementType)}
+            className="rounded-md border border-[#D4D4D4] bg-white px-2.5 py-2 text-xs font-medium text-slate-700 focus:border-[#003985] focus:outline-none"
+          >
+            <option value="All">All Types</option>
+            {MOVEMENT_TYPES.map((t) => (
+              <option key={t} value={t}>
+                {t}
+              </option>
             ))}
-          </div>
-        </div>
-      )}
+          </select>
 
-      {/* Toolbar (same as Contacts) */}
-      <ListToolbar
-        searchValue={search}
-        onSearchChange={(v) => {
-          setSearch(v);
-          setPage(1);
-        }}
-        searchPlaceholder={'Search by Product Name, Part Number, or SKU...'}
-        viewMode={viewMode}
-        onViewModeChange={setViewMode}
-        onRefresh={() => {
-          resetFilters();
-          notify('Stock movements refreshed.');
-        }}
-        columns={TOOLBAR_COLUMNS}
-        visibleColumns={visibleCols}
-        onToggleColumn={toggleCol}
-        sortOptions={SORT_OPTIONS}
-        sortValue={`${sortField}-${sortDir}`}
-        onSortChange={(id) => {
-          const [f, d] = id.split('-');
-          setSortField(f as typeof sortField);
-          setSortDir(d as SortDir);
-          setPage(1);
-        }}
-        filterTitle="Filter Stock Movements"
-        filterFields={[
-          {
-            key: 'category',
-            label: 'Category',
-            value: categoryFilter,
-            options: withAll('All Categories', HARDWARE_CATEGORIES),
-            onChange: (v) => {
-              setCategoryFilter(v as 'All' | HardwareCategory);
-              setPage(1);
-            },
-          },
-          {
-            key: 'warehouse',
-            label: 'Warehouse',
-            value: warehouseFilter,
-            options: withAll('All Warehouses', warehouses),
-            onChange: (v) => {
-              setWarehouseFilter(v);
-              setPage(1);
-            },
-          },
-          {
-            key: 'status',
-            label: 'Stock Status',
-            value: statusFilter,
-            options: withAll('All Stock Statuses', ['In Stock', 'Low Stock', 'Out of Stock']),
-            onChange: (v) => {
-              setStatusFilter(v as 'All' | StockStatus);
-              setPage(1);
-            },
-          },
-        ]}
-        onClearFilters={resetFilters}
-        selectedCount={selectedIds.length}
-        onDelete={() => setConfirmOpen(true)}
-        onNotify={notify}
-        itemCount={filtered.length}
-        entityPlural="stock records"
-        entitySingular="stock record"
-      />
+          <select
+            value={warehouseFilter}
+            onChange={(e) => setWarehouseFilter(e.target.value)}
+            className="rounded-md border border-[#D4D4D4] bg-white px-2.5 py-2 text-xs font-medium text-slate-700 focus:border-[#003985] focus:outline-none"
+          >
+            <option value="All">All Warehouses</option>
+            {warehouseOptions.map((w) => (
+              <option key={w.id} value={w.name}>
+                {w.name}
+              </option>
+            ))}
+          </select>
 
-      {/* Stock Levels Table */}
-      <ViewFade viewKey={viewMode}>
-        {viewMode === 'kanban' ? (
-          <KanbanBoard
-            columns={['In Stock', 'Low Stock', 'Out of Stock']}
-            items={filtered}
-            getId={(r) => r.product.id}
-            getColumn={(r) => r.status}
-            selectedIds={selectedIds}
-            onToggle={toggleOne}
-            onOpen={(r) => setDetailProduct(r.product)}
-            renderCard={(r) => (
-              <>
-                <p className="text-sm font-semibold text-[#003985]">{r.product.productName}</p>
-                <p className="mt-0.5">{r.product.sku}</p>
-                <p className="mt-1.5 font-semibold text-slate-900">
-                  Available: {r.available} {r.product.unit}
-                </p>
-                <p className="mt-0.5">{r.warehouseLabel}</p>
-              </>
-            )}
+          <RefreshButton spinning={spinning} onClick={() => runRefresh(async () => { await refreshMovements(); notify('Stock movements refreshed.'); })} />
+          <ColumnsMenu columns={[...COLUMNS]} visible={visible} onToggle={toggleCol} />
+          <SortMenu
+            options={[
+              { id: 'date', label: 'Date' },
+              { id: 'id', label: 'Movement ID' },
+              { id: 'productName', label: 'Product' },
+              { id: 'quantity', label: 'Quantity' },
+            ]}
+            value={sortKey}
+            onChange={(id) => {
+              if (sortKey === id) setSortDir((d) => (d === 'asc' ? 'desc' : 'asc'));
+              else {
+                setSortKey(id as typeof sortKey);
+                setSortDir('asc');
+              }
+            }}
           />
-        ) : (
-          <div className="overflow-hidden rounded-[8px] border border-[#D4D4D4] bg-white shadow-xs">
-            {filtered.length === 0 ? (
-              <div className="flex flex-col items-center justify-center py-12 text-center">
-                <EmptyBoxIllustration size={84} />
-                <p className="mt-2 text-sm font-semibold text-[#003985]">No stock records found</p>
-                <p className="mt-1 text-xs text-slate-500">Try adjusting your search or filters.</p>
-              </div>
-            ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full min-w-[1050px] text-xs">
-                  <thead className="border-b border-[#C9C9C9] bg-[#F3F3F3] text-[11px] font-semibold text-[#444444]">
-                    <tr className="divide-x divide-[#D4D4D4]">
-                      <th className="w-10 px-3 py-2.5 text-left">
-                        <input
-                          type="checkbox"
-                          checked={pageIds.length > 0 && pageIds.every((id) => selectedIds.includes(id))}
-                          onChange={(e) =>
-                            setSelectedIds((prev) =>
-                              e.target.checked
-                                ? Array.from(new Set([...prev, ...pageIds]))
-                                : prev.filter((id) => !pageIds.includes(id))
-                            )
-                          }
-                          aria-label="Select all"
-                        />
-                      </th>
-                      {show('Product Name') && (
-                        <th className="px-3 py-2.5 text-left">Product Name</th>
-                      )}
-                      {show('Part Number') && (
-                        <th className="px-3 py-2.5 text-left">Part Number</th>
-                      )}
-                      {show('SKU') && (
-                        <th className="px-3 py-2.5 text-left">SKU</th>
-                      )}
-                      {show('Product Category') && (
-                        <th className="px-3 py-2.5 text-left">Product Category</th>
-                      )}
-                      {show('Warehouse') && (
-                        <th className="px-3 py-2.5 text-left">Warehouse</th>
-                      )}
-                      {show('Available Stock') && (
-                        <th className="px-3 py-2.5 text-right">Available Stock</th>
-                      )}
-                      {show('Reserved Stock') && (
-                        <th className="px-3 py-2.5 text-right">Reserved Stock</th>
-                      )}
-                      {show('Minimum Stock') && (
-                        <th className="px-3 py-2.5 text-right">Minimum Stock</th>
-                      )}
-                      {show('Stock Status') && (
-                        <th className="px-3 py-2.5 text-left">Stock Status</th>
-                      )}
-                      {show('Last Updated') && (
-                        <th className="px-3 py-2.5 text-left">Last Updated</th>
-                      )}
-                      <th className="w-12 px-3 py-2.5" />
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-[#E2E8F0]">
-                    {pageRows.map((row) => (
-                      <tr key={row.product.id} className="hover:bg-[#F8FAFC]">
-                        <td className="px-3 py-2.5">
-                          <input
-                            type="checkbox"
-                            checked={selectedIds.includes(row.product.id)}
-                            onChange={() => toggleOne(row.product.id)}
-                            aria-label={`Select ${row.product.productName}`}
-                          />
-                        </td>
-                        {show('Product Name') && (
-                          <td className="px-3 py-2.5">
-                            <button
-                              type="button"
-                              onClick={() => setDetailProduct(row.product)}
-                              className="font-semibold text-[#003985] hover:underline text-left"
-                            >
-                              {row.product.productName}
-                            </button>
-                          </td>
-                        )}
-                        {show('Part Number') && (
-                          <td className="px-3 py-2.5 text-slate-600">{row.product.partNumber}</td>
-                        )}
-                        {show('SKU') && (
-                          <td className="px-3 py-2.5 text-slate-600">{row.product.sku}</td>
-                        )}
-                        {show('Product Category') && (
-                          <td className="px-3 py-2.5 text-slate-600">{row.product.category}</td>
-                        )}
-                        {show('Warehouse') && (
-                          <td className="px-3 py-2.5 text-slate-600">{row.warehouseLabel}</td>
-                        )}
-                        {show('Available Stock') && (
-                          <td className="px-3 py-2.5 text-right font-bold text-slate-900">
-                            {row.available} {row.product.unit}
-                          </td>
-                        )}
-                        {show('Reserved Stock') && (
-                          <td className="px-3 py-2.5 text-right text-slate-600">
-                            {row.reserved} {row.product.unit}
-                          </td>
-                        )}
-                        {show('Minimum Stock') && (
-                          <td className="px-3 py-2.5 text-right">
-                            <button
-                              type="button"
-                              onClick={() => openMinStockModal(row.product)}
-                              className="font-semibold text-[#0176D3] hover:underline"
-                              title="Click to edit minimum stock"
-                            >
-                              {row.product.minimumStock}
-                            </button>
-                          </td>
-                        )}
-                        {show('Stock Status') && (
-                          <td className="px-3 py-2.5">
-                            <span className={`inline-flex rounded-full px-2 py-0.5 text-[10px] font-semibold ${STATUS_BADGE[row.status]}`}>
-                              {row.status}
-                            </span>
-                          </td>
-                        )}
-                        {show('Last Updated') && (
-                          <td className="px-3 py-2.5 text-slate-600">{row.product.dateCreated}</td>
-                        )}
-                        <td className="relative px-3 py-2.5 text-right">
-                          <div className="inline-flex items-center gap-1">
-                            <button
-                              type="button"
-                              onClick={() => setDetailProduct(row.product)}
-                              title="Stock Details"
-                              className="rounded-full p-1 text-slate-400 hover:bg-slate-100 hover:text-[#003985]"
-                            >
-                              <Info size={14} />
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => setRowMenuId(rowMenuId === row.product.id ? null : row.product.id)}
-                              className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-[#003985]"
-                            >
-                              <MoreVertical size={14} />
-                            </button>
-                          </div>
-                          {rowMenuId === row.product.id && (
-                            <div className="absolute right-6 top-8 z-30 w-44 rounded-lg border border-slate-200 bg-white py-1 text-left text-xs shadow-lg">
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setDetailProduct(row.product);
-                                  setRowMenuId(null);
-                                }}
-                                className="block w-full px-3 py-1.5 hover:bg-slate-50"
-                              >
-                                View Stock Details
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  openMinStockModal(row.product);
-                                  setRowMenuId(null);
-                                }}
-                                className="block w-full px-3 py-1.5 text-[#003985] hover:bg-slate-50"
-                              >
-                                Edit Minimum Stock
-                              </button>
-                            </div>
-                          )}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
+        </div>
+      </div>
 
-            {/* Pagination */}
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 px-4 py-2.5 text-xs text-slate-600">
-              <span>
-                Showing {filtered.length === 0 ? 0 : (safePage - 1) * perPage + 1}–
-                {Math.min(safePage * perPage, filtered.length)} of {filtered.length} products
-              </span>
-              <div className="flex items-center gap-2">
+      {/* Stock Movements Table */}
+      <div className="overflow-hidden rounded-lg border border-[#D4D4D4] bg-white shadow-sm">
+        {loadError && <div role="alert" className="border-b border-amber-200 bg-amber-50 px-4 py-2 text-xs text-amber-800">Could not load movements from the backend: {loadError}</div>}
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[920px] border-collapse text-left text-xs">
+            <thead className="border-b border-[#C9C9C9] bg-[#F3F3F3] text-[11px] font-semibold text-[#444444]">
+              <tr className="divide-x divide-[#D4D4D4]">
+                {visible.includes('Date') && <th className="px-3 py-2.5">Date</th>}
+                {visible.includes('Movement ID') && <th className="px-3 py-2.5">Movement ID</th>}
+                {visible.includes('Product') && <th className="px-3 py-2.5">Product</th>}
+                {visible.includes('Movement Type') && <th className="px-3 py-2.5">Movement Type</th>}
+                {visible.includes('Reference') && <th className="px-3 py-2.5">Reference</th>}
+                {visible.includes('Warehouse') && <th className="px-3 py-2.5">Warehouse</th>}
+                {visible.includes('Quantity') && <th className="px-3 py-2.5 text-right">Quantity</th>}
+                {visible.includes('Previous Stock') && (
+                  <th className="px-3 py-2.5 text-right">Previous Stock</th>
+                )}
+                {visible.includes('Updated Stock') && (
+                  <th className="px-3 py-2.5 text-right">Updated Stock</th>
+                )}
+                {visible.includes('Remarks') && <th className="px-3 py-2.5">Remarks</th>}
+                <th className="w-20 px-3 py-2.5 text-center">Details</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#E5E5E5]">
+              {filtered.length === 0 ? (
+                <tr>
+                  <td colSpan={11} className="px-4 py-10 text-center text-xs text-slate-500">
+                    No stock movements match the selected filters.
+                  </td>
+                </tr>
+              ) : (
+                filtered.map((m) => (
+                  <tr key={m.id} className="transition hover:bg-[#F4F6F9]/70">
+                    {visible.includes('Date') && (
+                      <td className="px-3 py-2.5 text-slate-600 whitespace-nowrap">{formatIstDate(m.date)}</td>
+                    )}
+                    {visible.includes('Movement ID') && (
+                      <td className="px-3 py-2.5 font-medium text-[#003985] whitespace-nowrap">
+                        <button
+                          type="button"
+                          onClick={() => setDetailMovement(m)}
+                          className="hover:underline"
+                        >
+                          {m.id}
+                        </button>
+                      </td>
+                    )}
+                    {visible.includes('Product') && (
+                      <td className="px-3 py-2.5">
+                        <div className="font-medium text-slate-900">{m.productName}</div>
+                        <div className="text-[11px] text-slate-500">{m.sku}</div>
+                      </td>
+                    )}
+                    {visible.includes('Movement Type') && (
+                      <td className="px-3 py-2.5 whitespace-nowrap">
+                        <span
+                          className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-medium ${TYPE_BADGE[m.type]}`}
+                        >
+                          {m.type}
+                        </span>
+                      </td>
+                    )}
+                    {visible.includes('Reference') && (
+                      <td className="px-3 py-2.5 font-medium text-slate-700 whitespace-nowrap">
+                        {m.reference}
+                      </td>
+                    )}
+                    {visible.includes('Warehouse') && (
+                      <td className="px-3 py-2.5 text-slate-700 whitespace-nowrap">{m.warehouse}</td>
+                    )}
+                    {visible.includes('Quantity') && (
+                      <td className="px-3 py-2.5 text-right font-semibold text-slate-900">
+                        {OUT_TYPES.includes(m.type) ? `-${m.quantity}` : `+${m.quantity}`}
+                      </td>
+                    )}
+                    {visible.includes('Previous Stock') && (
+                      <td className="px-3 py-2.5 text-right text-slate-600">{m.previousStock}</td>
+                    )}
+                    {visible.includes('Updated Stock') && (
+                      <td className="px-3 py-2.5 text-right font-semibold text-[#003985]">
+                        {m.updatedStock}
+                      </td>
+                    )}
+                    {visible.includes('Remarks') && (
+                      <td className="px-3 py-2.5 text-slate-600 max-w-xs truncate">{m.remarks}</td>
+                    )}
+                    <td className="px-3 py-2.5 text-center">
+                      <button
+                        type="button"
+                        onClick={() => setDetailMovement(m)}
+                        aria-label={`View details for movement ${m.id}`}
+                        className={`inline-flex items-center gap-1.5 rounded-lg border border-[#C9D9EE] bg-[#E6F1FB] px-3 py-1.5 text-[11px] font-semibold text-[#003985] shadow-xs hover:border-[#003985] hover:bg-[#003985] hover:text-white ${ANIM}`}
+                      >
+                        <Eye className="h-3.5 w-3.5" /> View
+                      </button>
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
+        <div className="border-t border-[#E5E5E5] bg-[#FAFAFA] px-4 py-2 text-[11px] text-slate-500">
+          Showing {filtered.length} of {movements.length} movements
+        </div>
+      </div>
+
+      {/* Record Movement Modal */}
+      {createOpen && (
+        <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/40 p-4">
+          <div className="w-full max-w-lg rounded-lg border border-[#D4D4D4] bg-white shadow-xl">
+            <div className="flex items-center justify-between border-b border-[#D4D4D4] px-5 py-3.5">
+              <h2 className="text-sm font-semibold text-slate-900">Record Stock Movement</h2>
+              <button
+                type="button"
+                onClick={() => setCreateOpen(false)}
+                className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <form onSubmit={handleRecordMovement} className="space-y-3 p-5 text-xs">
+              {formError && (
+                <div className="rounded border border-red-200 bg-red-50 p-2 text-[11px] text-red-700">
+                  {formError}
+                </div>
+              )}
+
+              <div>
+                <label className="mb-1 block font-medium text-slate-700">Product *</label>
                 <select
-                  value={perPage}
-                  onChange={(e) => {
-                    setPerPage(Number(e.target.value));
-                    setPage(1);
-                  }}
-                  className="rounded border border-slate-300 bg-white px-2 py-1 text-xs"
+                  required
+                  value={formProduct}
+                  onChange={(e) => setFormProduct(e.target.value)}
+                  className="w-full rounded-md border border-[#D4D4D4] bg-white px-3 py-2 text-xs focus:border-[#003985] focus:outline-none"
                 >
-                  {[5, 10, 25, 50].map((n) => (
-                    <option key={n} value={n}>{n} / page</option>
+                  {productOptions.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.name} ({p.sku})
+                    </option>
                   ))}
                 </select>
-                <button
-                  type="button"
-                  disabled={safePage <= 1}
-                  onClick={() => setPage((p) => Math.max(1, p - 1))}
-                  className="rounded border border-slate-300 p-1 disabled:opacity-40"
-                >
-                  <ChevronLeft size={14} />
-                </button>
-                <span>
-                  Page {safePage} of {totalPages}
-                </span>
-                <button
-                  type="button"
-                  disabled={safePage >= totalPages}
-                  onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                  className="rounded border border-slate-300 p-1 disabled:opacity-40"
-                >
-                  <ChevronRight size={14} />
-                </button>
               </div>
-            </div>
-          </div>
-        )}
-      </ViewFade>
 
-      {confirmOpen && (
-        <ConfirmDelete
-          message={`${selectedIds.length} product(s) will be deleted from the product catalogue, not only from this stock list.`}
-          onCancel={() => setConfirmOpen(false)}
-          onConfirm={() => {
-            store.deleteHardware(selectedIds);
-            notify(`${selectedIds.length} product(s) deleted.`);
-            setSelectedIds([]);
-            setConfirmOpen(false);
-          }}
-        />
-      )}
-
-      {/* Edit Minimum Stock Modal */}
-      {minStockProduct && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-          <form onSubmit={saveMinStock} className="w-full max-w-md rounded-xl bg-white p-5 shadow-2xl">
-            <div className="mb-3 flex items-center justify-between border-b border-slate-200 pb-2.5">
-              <h2 className="text-sm font-bold text-[#003985]">Edit Minimum Stock Level</h2>
-              <button type="button" onClick={() => setMinStockProduct(null)} className="rounded p-1 text-slate-400 hover:bg-slate-100">
-                <X size={16} />
-              </button>
-            </div>
-            <div className="space-y-3 text-xs">
-              <div className="rounded-lg bg-slate-50 p-3">
-                <div className="font-semibold text-[#003985]">{minStockProduct.productName}</div>
-                <div className="text-slate-500">SKU: {minStockProduct.sku} · Current Min: {minStockProduct.minimumStock}</div>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div>
+                  <label className="mb-1 block font-medium text-slate-700">Movement Type *</label>
+                  <select
+                    value={formType}
+                    onChange={(e) => setFormType(e.target.value as RecordableMovementType)}
+                    className="w-full rounded-md border border-[#D4D4D4] bg-white px-3 py-2 text-xs focus:border-[#003985] focus:outline-none"
+                  >
+                    {RECORDABLE_TYPES.map((t) => (
+                      <option key={t} value={t}>
+                        {t}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="mb-1 block font-medium text-slate-700">Warehouse *</label>
+                  <select
+                    required
+                    value={formWarehouse}
+                    onChange={(e) => setFormWarehouse(e.target.value)}
+                    className="w-full rounded-md border border-[#D4D4D4] bg-white px-3 py-2 text-xs focus:border-[#003985] focus:outline-none"
+                  >
+                    {warehouseOptions.map((w) => (
+                      <option key={w.id} value={w.id}>
+                        {w.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="mb-1 block font-medium text-slate-700">Reference *</label>
+                  <input
+                    required
+                    type="text"
+                    value={formReference}
+                    onChange={(e) => setFormReference(e.target.value)}
+                    placeholder="e.g. GRN-2026-045"
+                    className="w-full rounded-md border border-[#D4D4D4] px-3 py-2 text-xs focus:border-[#003985] focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block font-medium text-slate-700">Quantity *</label>
+                  {isStockOutMovement && <div className="mb-1 text-[11px] text-slate-500">Available stock: <strong>{availableQuantity} {selectedProduct?.unit ?? ''}</strong></div>}
+                  <input
+                    required
+                    type="number"
+                    min="0.00000001"
+                    step="any"
+                    value={formQuantity}
+                    onChange={(e) => setFormQuantity(e.target.value)}
+                    placeholder="Enter qty"
+                    className="w-full rounded-md border border-[#D4D4D4] px-3 py-2 text-xs focus:border-[#003985] focus:outline-none"
+                  />
+                  {exceedsAvailableStock && <p role="alert" className="mt-1 text-[11px] font-medium text-red-600">Only {availableQuantity} {selectedProduct?.unit ?? 'units'} are available in this warehouse. Enter {availableQuantity} or less.</p>}
+                </div>
               </div>
+
               <div>
-                <label className="mb-1 block text-[11px] font-semibold text-[#003985]">
-                  New Minimum Stock Level *
-                </label>
-                <input
-                  type="number"
-                  min="0"
-                  required
-                  value={minStockInput}
-                  onChange={(e) => setMinStockInput(e.target.value)}
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs outline-none focus:border-[#003985]"
+                <label className="mb-1 block font-medium text-slate-700">Remarks</label>
+                <textarea
+                  rows={2}
+                  value={formRemarks}
+                  onChange={(e) => setFormRemarks(e.target.value)}
+                  className="w-full rounded-md border border-[#D4D4D4] px-3 py-2 text-xs focus:border-[#003985] focus:outline-none"
                 />
               </div>
-            </div>
-            <div className="mt-4 flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setMinStockProduct(null)}
-                className="rounded-lg border border-slate-300 px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-              >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                className="rounded-lg bg-[#ED691D] px-4 py-2 text-xs font-semibold text-white hover:bg-[#d85a12]"
-              >
-                Save
-              </button>
-            </div>
-          </form>
+
+              <div className="flex justify-end gap-2 border-t border-[#E5E5E5] pt-3">
+                <button
+                  type="button"
+                  onClick={() => setCreateOpen(false)}
+                  className="rounded-md border border-[#D4D4D4] bg-white px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-[#F3F3F3]"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={!productOptions.length || !warehouseOptions.length || exceedsAvailableStock || (isStockOutMovement && availableQuantity <= 0)}
+                  className={`rounded-md bg-[#ED691D] px-4 py-2 text-xs font-medium text-white hover:bg-[#d85c15] ${ANIM}`}
+                >
+                  Save Movement
+                </button>
+              </div>
+            </form>
+          </div>
         </div>
       )}
 
-      {/* Product stock details popup */}
-      {detailProduct && (() => {
-        const calc = computeRowStock(detailProduct, 'All');
-        return (
-          <DetailModal
-            title={detailProduct.productName}
-            subtitle={`${detailProduct.partNumber} · ${detailProduct.sku} · ${detailProduct.category}`}
-            badge={calc.status}
-            width="max-w-2xl"
-            actionLabel="Edit Minimum Stock"
-            onClose={() => setDetailProduct(null)}
-            onAction={() => {
-              setDetailProduct(null);
-              openMinStockModal(detailProduct);
-            }}
+      {/* Movement Details Modal */}
+      {detailMovement && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm"
+          onClick={() => setDetailMovement(null)}
+        >
+          <style>{`@keyframes movementDetailsIn{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}`}</style>
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={`Movement details ${detailMovement.id}`}
+            onClick={(e) => e.stopPropagation()}
+            style={{ animation: 'movementDetailsIn 220ms cubic-bezier(.2,.8,.2,1)' }}
+            className="w-full max-w-xl overflow-hidden rounded-2xl border border-[#D4D4D4] bg-white shadow-2xl"
           >
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-              <StatTile tone="blue" label="Total physical" value={`${calc.physical} ${detailProduct.unit}`} />
-              <StatTile tone="orange" label="Reserved" value={`${calc.reserved} ${detailProduct.unit}`} />
-              <StatTile tone="green" label="Available" value={`${calc.available} ${detailProduct.unit}`} />
-              <StatTile tone="amber" label="Minimum stock" value={`${detailProduct.minimumStock} ${detailProduct.unit}`} />
+            <div className="h-1.5 bg-gradient-to-r from-[#ED691D] via-[#FBBB0D] to-[#003985]" />
+            <div className="flex items-start justify-between gap-4 border-b border-[#E5E7EB] px-5 py-4 sm:px-6">
+              <div className="flex min-w-0 items-start gap-3">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#E6F1FB] text-[#003985]">
+                  <ArrowLeftRight className="h-5 w-5" />
+                </div>
+                <div className="min-w-0">
+                  <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-slate-500">Stock movement</p>
+                  <h2 className="mt-0.5 truncate text-base font-bold text-[#003985]">{detailMovement.id}</h2>
+                  <p className="mt-0.5 truncate text-xs text-slate-600">{detailMovement.productName} <span className="text-slate-400">· {detailMovement.sku}</span></p>
+                </div>
+              </div>
+              <button
+                type="button"
+                aria-label="Close movement details"
+                onClick={() => setDetailMovement(null)}
+                className="rounded-lg p-2 text-slate-500 transition hover:bg-slate-100 hover:text-[#003985]"
+              >
+                <X className="h-4 w-4" />
+              </button>
             </div>
 
-            {/* Warehouse-wise Stock */}
-            <div>
-              <h3 className="mb-2 text-xs font-bold text-[#003985]">Warehouse-wise Stock</h3>
-              <div className="overflow-x-auto rounded-xl border border-slate-200">
-                <table className="w-full text-xs">
-                  <thead className="border-b border-[#C9C9C9] bg-[#F3F3F3] text-[11px] font-semibold text-[#444444]">
-                    <tr className="divide-x divide-[#D4D4D4]">
-                      <th className="px-3 py-2 text-left">Warehouse</th>
-                      <th className="px-3 py-2 text-right">Physical Stock</th>
-                      <th className="px-3 py-2 text-right">Available Stock</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100">
-                    {detailProduct.warehouseStock.map((w) => (
-                      <tr key={w.warehouse}>
-                        <td className="px-3 py-2 font-medium text-slate-800">{w.warehouse}</td>
-                        <td className="px-3 py-2 text-right">{w.quantity} {detailProduct.unit}</td>
-                        <td className="px-3 py-2 text-right font-semibold text-[#003985]">{w.quantity} {detailProduct.unit}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+            <div className="space-y-4 p-5 sm:p-6">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
+                  <div className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">Movement type</div>
+                  <span className={`mt-2 inline-flex rounded-full border px-2.5 py-1 text-[11px] font-semibold ${TYPE_BADGE[detailMovement.type]}`}>
+                    {detailMovement.type}
+                  </span>
+                </div>
+                <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
+                  <div className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">Date</div>
+                  <div className="mt-2 text-sm font-semibold text-slate-800">{formatIstDate(detailMovement.date)}</div>
+                </div>
+                <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
+                  <div className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">Reference</div>
+                  <div className="mt-2 truncate text-sm font-semibold text-slate-800">{detailMovement.reference}</div>
+                </div>
+              </div>
+
+              <section className="rounded-xl border border-[#C9D9EE] bg-[#F4F8FD] p-4">
+                <div className="mb-3 flex items-center justify-between gap-2">
+                  <h3 className="text-xs font-bold text-[#003985]">Stock impact</h3>
+                  <span className={`rounded-full px-2.5 py-1 text-xs font-bold ${OUT_TYPES.includes(detailMovement.type) ? 'bg-orange-100 text-orange-800' : 'bg-emerald-100 text-emerald-800'}`}>
+                    {OUT_TYPES.includes(detailMovement.type) ? '−' : '+'}{detailMovement.quantity} units
+                  </span>
+                </div>
+                <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3">
+                  <div className="rounded-lg bg-white p-3 text-center shadow-xs">
+                    <div className="text-[10px] font-medium text-slate-500">Previous stock</div>
+                    <div className="mt-1 text-xl font-bold tabular-nums text-slate-700">{detailMovement.previousStock}</div>
+                  </div>
+                  <span className="text-lg font-semibold text-[#ED691D]">→</span>
+                  <div className="rounded-lg bg-white p-3 text-center shadow-xs">
+                    <div className="text-[10px] font-medium text-slate-500">Updated stock</div>
+                    <div className="mt-1 text-xl font-bold tabular-nums text-[#003985]">{detailMovement.updatedStock}</div>
+                  </div>
+                </div>
+              </section>
+
+              <div className="rounded-xl border border-slate-200 p-4">
+                <div className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">Warehouse</div>
+                <div className="mt-1 text-sm font-semibold text-slate-800">{detailMovement.warehouse}</div>
+                <div className="mt-3 border-t border-slate-100 pt-3">
+                  <div className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">Remarks</div>
+                  <p className="mt-1 text-sm leading-5 text-slate-700">{detailMovement.remarks || 'No remarks added.'}</p>
+                </div>
               </div>
             </div>
 
-            {/* Stock Movement History */}
-            <div>
-              <h3 className="mb-2 text-xs font-bold text-[#003985]">Stock Movement History</h3>
-              <div className="overflow-x-auto rounded-xl border border-slate-200">
-                <table className="w-full text-xs">
-                  <thead className="border-b border-[#C9C9C9] bg-[#F3F3F3] text-[11px] font-semibold text-[#444444]">
-                    <tr className="divide-x divide-[#D4D4D4]">
-                      <th className="px-3 py-2 text-left">Date</th>
-                      <th className="px-3 py-2 text-left">Movement Type</th>
-                      <th className="px-3 py-2 text-left">Reference</th>
-                      <th className="px-3 py-2 text-left">Warehouse</th>
-                      <th className="px-3 py-2 text-right">Qty</th>
-                      <th className="px-3 py-2 text-right">Prev → Updated</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100">
-                    {SAMPLE_MOVEMENTS.map((m) => (
-                      <tr key={m.id} className="hover:bg-slate-50">
-                        <td className="px-3 py-2 text-slate-600">{m.date}</td>
-                        <td className="px-3 py-2 font-medium text-[#003985]">{m.type}</td>
-                        <td className="px-3 py-2 text-slate-600">{m.reference}</td>
-                        <td className="px-3 py-2 text-slate-600">{m.warehouse}</td>
-                        <td className="px-3 py-2 text-right font-semibold">{m.quantity}</td>
-                        <td className="px-3 py-2 text-right text-slate-600">
-                          {m.previousStock} → <strong>{m.updatedStock}</strong>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+            <div className="flex justify-end border-t border-[#E5E7EB] bg-slate-50/70 px-5 py-3 sm:px-6">
+              <button
+                type="button"
+                onClick={() => setDetailMovement(null)}
+                className={`rounded-lg border border-[#D4D4D4] bg-white px-4 py-2 text-xs font-semibold text-[#003985] hover:bg-[#F3F3F3] ${ANIM}`}
+              >
+                Close
+              </button>
             </div>
-          </DetailModal>
-        );
-      })()}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

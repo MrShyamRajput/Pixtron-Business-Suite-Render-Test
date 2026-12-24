@@ -22,8 +22,8 @@ import {
   Check,
 } from 'lucide-react';
 import EmptyBoxIllustration from '../../../components/EmptyBoxIllustration';
+import { apiAll } from '../api';
 import {
-  getAvailableStock,
   HARDWARE_CATEGORIES,
   useProductsStore,
   type HardwareCategory,
@@ -36,6 +36,7 @@ type SortDir = 'asc' | 'desc';
 
 interface StockMovementRecord {
   id: string;
+  productId: string;
   date: string;
   type:
   | 'Goods Received'
@@ -53,53 +54,6 @@ interface StockMovementRecord {
   remarks: string;
 }
 
-const SAMPLE_MOVEMENTS: StockMovementRecord[] = [
-  {
-    id: 'mv-1',
-    date: '2026-12-08',
-    type: 'Goods Received',
-    reference: 'GRN-2026-041',
-    warehouse: 'Pune Warehouse',
-    quantity: 10,
-    previousStock: 20,
-    updatedStock: 30,
-    remarks: 'Received against PO-2026-021',
-  },
-  {
-    id: 'mv-2',
-    date: '2026-12-09',
-    type: 'Stock Reserved',
-    reference: 'PRJ-1042',
-    warehouse: 'Pune Warehouse',
-    quantity: 5,
-    previousStock: 30,
-    updatedStock: 25,
-    remarks: 'Reserved for Industrial Printer Installation',
-  },
-  {
-    id: 'mv-3',
-    date: '2026-12-10',
-    type: 'Warehouse Transfer',
-    reference: 'TRF-2026-019',
-    warehouse: 'Mumbai Warehouse',
-    quantity: 4,
-    previousStock: 16,
-    updatedStock: 20,
-    remarks: 'Transferred from Pune Warehouse',
-  },
-  {
-    id: 'mv-4',
-    date: '2026-12-11',
-    type: 'Stock Dispatched',
-    reference: 'SO-2026-094',
-    warehouse: 'Mumbai Warehouse',
-    quantity: 2,
-    previousStock: 22,
-    updatedStock: 20,
-    remarks: 'Dispatched to Bharat Precision Gears Ltd',
-  },
-];
-
 const STATUS_BADGE: Record<StockStatus, string> = {
   'In Stock': 'bg-emerald-100 text-emerald-700',
   'Low Stock': 'bg-amber-100 text-amber-800',
@@ -109,12 +63,14 @@ const STATUS_BADGE: Record<StockStatus, string> = {
 function computeRowStock(p: HardwareProduct, warehouseFilter: string) {
   const physical =
     warehouseFilter === 'All'
-      ? getAvailableStock(p)
+      ? p.warehouseStock.reduce((sum, row) => sum + row.quantity, 0)
       : p.warehouseStock.find((w) => w.warehouse === warehouseFilter)?.quantity ?? 0;
-  const reserved = warehouseFilter === 'All' ? p.reservedStock : Math.min(p.reservedStock, physical);
+  const reserved = warehouseFilter === 'All'
+    ? p.warehouseStock.reduce((sum, row) => sum + (row.reservedQuantity ?? 0), 0)
+    : p.warehouseStock.find((w) => w.warehouse === warehouseFilter)?.reservedQuantity ?? 0;
   const available = Math.max(0, physical - reserved);
   const status: StockStatus =
-    available <= 0 ? 'Out of Stock' : available < p.minimumStock ? 'Low Stock' : 'In Stock';
+    available <= 0 ? 'Out of Stock' : p.minimumStock > 0 && available < p.minimumStock ? 'Low Stock' : 'In Stock';
   return { physical, reserved, available, status };
 }
 
@@ -938,6 +894,16 @@ function DetailModal({
 
 export default function StockLevels() {
   const store = useProductsStore();
+  const [movementHistory, setMovementHistory] = useState<StockMovementRecord[]>([]);
+  useEffect(() => {
+    void apiAll<any>('/api/v1/stock-movements')
+      .then((result) => setMovementHistory((result.timeline_items ?? []).map((row: any) => ({
+        id: row.movement_id, productId: row.product_id, date: row.created_at, type: row.event_type ?? row.movement_type,
+        reference: row.document_number ?? row.remark ?? '', warehouse: row.warehouse_name ?? '', quantity: Number(row.signed_quantity ?? 0),
+        previousStock: Number(row.previous_stock ?? 0), updatedStock: Number(row.updated_stock ?? 0), remarks: row.remark ?? '',
+      }))))
+      .catch(() => setMovementHistory([]));
+  }, []);
   const [toast, setToast] = useState<string | null>(null);
 
   const notify = (msg: string) => {
@@ -974,12 +940,14 @@ export default function StockLevels() {
   }, [store.hardware]);
 
   const enriched = useMemo(() => {
-    return store.hardware.map((p) => {
+    return store.hardware.filter((p) => p.productType !== 'Service').map((p) => {
       const calc = computeRowStock(p, warehouseFilter);
-      const warehouseLabel =
-        warehouseFilter === 'All'
-          ? p.warehouseStock.map((w) => w.warehouse).join(', ')
-          : warehouseFilter;
+      const stockedWarehouses = p.warehouseStock
+        .filter((warehouseStock) => warehouseStock.quantity > 0)
+        .map((warehouseStock) => warehouseStock.warehouse);
+      const warehouseLabel = warehouseFilter === 'All'
+        ? [...new Set(stockedWarehouses)].join(', ') || '—'
+        : stockedWarehouses.includes(warehouseFilter) ? warehouseFilter : '—';
       return { product: p, ...calc, warehouseLabel };
     });
   }, [store.hardware, warehouseFilter]);
@@ -993,9 +961,13 @@ export default function StockLevels() {
   }, [enriched]);
 
   const lowStockAlerts = useMemo(
-    () => enriched.filter((r) => r.status === 'Low Stock' || r.status === 'Out of Stock'),
+    () => enriched.filter((r) => r.product.minimumStock > 0 && r.available < r.product.minimumStock),
     [enriched]
   );
+
+  useEffect(() => {
+    setAlertsOpen(lowStockAlerts.length > 0);
+  }, [lowStockAlerts]);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -1040,14 +1012,16 @@ export default function StockLevels() {
     setMinStockInput(String(p.minimumStock));
   };
 
-  const saveMinStock = (e: FormEvent) => {
+  const saveMinStock = async (e: FormEvent) => {
     e.preventDefault();
     if (!minStockProduct) return;
     const val = Number(minStockInput);
     if (Number.isNaN(val) || val < 0) return;
-    store.updateHardware(minStockProduct.id, { minimumStock: val });
-    notify(`Minimum stock updated for ${minStockProduct.productName}.`);
-    setMinStockProduct(null);
+    try {
+      await store.updateHardware(minStockProduct.id, { minimumStock: val });
+      notify(`Minimum stock updated for ${minStockProduct.productName}.`);
+      setMinStockProduct(null);
+    } catch (error) { notify(error instanceof Error ? error.message : 'Could not update minimum stock.'); }
   };
 
   return (
@@ -1106,7 +1080,7 @@ export default function StockLevels() {
         onViewModeChange={setViewMode}
         onRefresh={() => {
           resetFilters();
-          notify('Stock levels refreshed.');
+          void Promise.all([store.refresh(), apiAll<any>('/api/v1/stock-movements').then((result) => setMovementHistory((result.timeline_items ?? []).map((row: any) => ({ id: row.movement_id, productId: row.product_id, date: row.created_at, type: row.event_type ?? row.movement_type, reference: row.document_number ?? row.remark ?? '', warehouse: row.warehouse_name ?? '', quantity: Number(row.signed_quantity ?? 0), previousStock: Number(row.previous_stock ?? 0), updatedStock: Number(row.updated_stock ?? 0), remarks: row.remark ?? '' }))))]).then(() => notify('Stock levels refreshed.')).catch((error) => notify(error instanceof Error ? error.message : 'Could not refresh stock levels.'));
         }}
         columns={TOOLBAR_COLUMNS}
         visibleColumns={visibleCols}
@@ -1407,11 +1381,13 @@ export default function StockLevels() {
         <ConfirmDelete
           message={`${selectedIds.length} product(s) will be deleted from the product catalogue, not only from this stock list.`}
           onCancel={() => setConfirmOpen(false)}
-          onConfirm={() => {
-            store.deleteHardware(selectedIds);
-            notify(`${selectedIds.length} product(s) deleted.`);
-            setSelectedIds([]);
-            setConfirmOpen(false);
+          onConfirm={async () => {
+            try {
+              const result: any = await store.deleteHardware(selectedIds);
+              notify(`${result?.archived_count ?? selectedIds.length} product(s) archived${result?.blocked?.length ? `; ${result.blocked.length} kept because stock or open transfers remain.` : '.'}`);
+              setSelectedIds([]);
+              setConfirmOpen(false);
+            } catch (error) { notify(error instanceof Error ? error.message : 'Could not archive products.'); }
           }}
         />
       )}
@@ -1438,6 +1414,7 @@ export default function StockLevels() {
                 <input
                   type="number"
                   min="0"
+                  step="any"
                   required
                   value={minStockInput}
                   onChange={(e) => setMinStockInput(e.target.value)}
@@ -1587,7 +1564,7 @@ export default function StockLevels() {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">
-                    {SAMPLE_MOVEMENTS.map((m) => (
+                    {movementHistory.filter((movement) => movement.productId === detailProduct.id).map((m) => (
                       <tr key={m.id} className="hover:bg-slate-50">
                         <td className="px-3 py-2 text-slate-600">{m.date}</td>
                         <td className="px-3 py-2 font-medium text-[#003985]">{m.type}</td>

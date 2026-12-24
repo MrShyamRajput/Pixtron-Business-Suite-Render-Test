@@ -14,6 +14,9 @@ interface LayoutProps {
   visibleCrmPages?: string[];
   visibleHrPages?: string[];
   visibleResourcePages?: string[];
+  visibleInventoryPages?: string[];
+  visiblePlanningPages?: string[];
+  visibleProjectPages?: string[];
   onLogout?: () => void;
 }
 
@@ -27,6 +30,9 @@ export function Layout({
   visibleCrmPages = [],
   visibleHrPages = [],
   visibleResourcePages = [],
+  visibleInventoryPages = [],
+  visiblePlanningPages = [],
+  visibleProjectPages = [],
   onLogout,
 }: LayoutProps) {
   const [isMobileOpen, setIsMobileOpen] = useState(false);
@@ -40,6 +46,9 @@ export function Layout({
         visibleCrmPages={visibleCrmPages}
         visibleHrPages={visibleHrPages}
         visibleResourcePages={visibleResourcePages}
+        visibleInventoryPages={visibleInventoryPages}
+        visiblePlanningPages={visiblePlanningPages}
+        visibleProjectPages={visibleProjectPages}
         onLogout={onLogout}
         userName={userName}
         isCollapsed={isCollapsed}
@@ -58,6 +67,9 @@ export function Layout({
           visibleCrmPages={visibleCrmPages}
           visibleHrPages={visibleHrPages}
           visibleResourcePages={visibleResourcePages}
+          visibleInventoryPages={visibleInventoryPages}
+          visiblePlanningPages={visiblePlanningPages}
+          visibleProjectPages={visibleProjectPages}
         />
         <main className="min-w-0 flex-1 overflow-x-hidden overflow-y-auto bg-[#F4F6F9] p-3 sm:p-4 lg:p-5">
           {children}

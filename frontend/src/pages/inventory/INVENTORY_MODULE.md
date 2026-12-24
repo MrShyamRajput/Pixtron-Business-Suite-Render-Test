@@ -6,11 +6,9 @@ This document describes the Inventory UI and the backend behavior needed to repl
 
 ## 1. Current implementation and API boundary
 
-- Hardware and software product arrays are held in React state and persisted in browser localStorage (pixtron_inventory_hardware_products, pixtron_inventory_software_products).
-- Warehouses, transfers, warehouse movements, and warehouse activity are held in page-local state and initialized with sample records. They do not persist across reloads.
-- Stock movement samples used by the Stock Levels page are static and are not generated from real product changes.
-- The frontend uses display names for some relations (warehouse, project, contact, created-by). Backend storage should use stable IDs and return display labels as joined/expanded values.
-- The current UI has no API client contract, authentication rules, tenant scoping, concurrency handling, or server pagination. Define those consistently with the rest of the application.
+The UI is currently an empty-state frontend shell. Product catalogs, warehouses, transfers, warehouse activity, and movement history start with no records. Product state is held in page memory and is not persisted across reloads. Create/edit actions use local page state only; connect these operations to the API surface below before treating them as durable backend writes.
+
+The frontend uses display names for some relations (warehouse, project, contact, created-by). Backend storage should use stable IDs and return display labels as joined/expanded values. The current UI has no API client contract, authentication rules, tenant scoping, concurrency handling, or server pagination. Define those consistently with the rest of the application.
 
 The backend should become the source of truth. Mutations that alter stock must be atomic and create immutable movement/audit records. Do not accept client-supplied previousStock, updatedStock, availableStock, or status as authoritative; calculate these on the server.
 
@@ -71,10 +69,10 @@ List behaviors:
 - Details show product metadata, price/cost, status, and for hardware warehouse stock and project material usage; software details show version/edition, URL, and related projects.
 
 Create/update fields:
-- Hardware create requires product name and price; accepts part number, SKU, category, currency, unit, cost, tax rate, contact, URL, status, and description. Type is fixed to Good. Cost and price cannot be negative. Save and Continue creates the record and keeps a cleared create form open.
-- Software create requires software name and price; accepts product code, category, version, edition, currency, cost, contact, status, URL, and description. Save and Continue has the same repeated-create behavior.
+- Hardware create requires product name, product type (Good or Service), and price; accepts part number, SKU, category, currency, unit, cost, tax rate, contact, URL, status, and description. Cost and price cannot be negative.
+- Software create requires software name and price; accepts product code, category, version, edition, currency, cost, contact, status, URL, and description.
 - Editing updates catalog attributes and status. Backend should not allow edits to overwrite stock balances, reservation values, movement history, or server audit fields as part of a catalog patch.
-- New hardware currently gets default minimum stock 10, reserved stock 0, and zero stock rows for the two sample warehouses. This is demo behavior; API should create a product with zero balances or use an explicit opening-stock operation. New software related-sales/projects begin empty.
+- New hardware currently gets default minimum stock 10, reserved stock 0, and no warehouse balance rows. API should create a product with zero balances or use an explicit opening-stock operation. New software related-sales/projects begin empty.
 
 ### 3.2 Product details/history
 
@@ -134,7 +132,7 @@ The movement list is intended to provide a searchable/auditable ledger, with sum
 
 Movement type values used across code/sample data include Goods Received, Stock Reserved, Stock Released, Stock Dispatched, Stock Returned, Warehouse Transfer / Transfer In / Transfer Out, Project Issue, Sales Dispatch, Customer Return, and Stock Adjustment. Normalize types and direction in the API; transfers should be linked movement pairs. Each event should include movement ID, timestamp/date, product ID, warehouse ID, event type, signed quantity, previous/updated physical balance, related module/reference ID and reference number, remarks/reason, actor ID, and optional transfer/reservation/order/project relation. Persist events as append-only audit rows. Summary totals and movement details should be server-derived.
 
-The Stock Movements file currently exports a component named StockLevels, duplicates Stock Levels UI, and does not implement the movement list or its record-adjustment action described by the surrounding inventory design. Warehouse detail and stock-level detail have sample movement histories. Backend endpoints should still support a canonical ledger; frontend work is needed to wire the dedicated screen to it.
+The Stock Movements file currently exports a component named StockLevels and duplicates Stock Levels UI; it does not implement the movement list or its record-adjustment action described by the surrounding inventory design. Stock movement history sections are empty until connected to the ledger API. Backend endpoints should still support a canonical ledger; frontend work is needed to wire the dedicated screen to it.
 
 ## 7. Suggested API surface
 

@@ -264,6 +264,9 @@ interface SidebarProps {
   visibleCrmPages?: string[];
   visibleHrPages?: string[];
   visibleResourcePages?: string[];
+  visibleInventoryPages?: string[];
+  visiblePlanningPages?: string[];
+  visibleProjectPages?: string[];
   onLogout?: () => void;
 }
 
@@ -278,6 +281,9 @@ export function Sidebar({
   visibleCrmPages = [],
   visibleHrPages = [],
   visibleResourcePages = [],
+  visibleInventoryPages = [],
+  visiblePlanningPages = [],
+  visibleProjectPages = [],
   onLogout,
 }: SidebarProps) {
   const visibleItems: SidebarItem[] = apiMode
@@ -285,6 +291,9 @@ export function Sidebar({
         ...(visibleCrmPages.length ? [{ label: 'CRM', icon: Users, subItems: visibleCrmPages }] : []),
         ...(visibleHrPages.length ? [{ label: 'HR', icon: Building2, subItems: visibleHrPages }] : []),
         ...(visibleResourcePages.length ? [{ label: 'Resources', icon: Layers, subItems: visibleResourcePages }] : []),
+        ...(visibleInventoryPages.length ? [{ label: 'Inventory', icon: Package, subItems: visibleInventoryPages }] : []),
+        ...(visiblePlanningPages.length ? [{ label: 'Planning', icon: CalendarRange, subItems: visiblePlanningPages }] : []),
+        ...(visibleProjectPages.length ? [{ label: 'Projects', icon: FolderKanban, subItems: visibleProjectPages }] : []),
         { label: 'Settings', icon: Wrench },
       ]
     : sidebarItems;
@@ -335,6 +344,11 @@ export function Sidebar({
           ? prev.filter((m) => m !== item.label)
           : [...prev, item.label],
       );
+      if (item.label === 'Planning') {
+        const first = item.subItems[0];
+        const target = typeof first === 'string' ? first : first?.label;
+        if (target) { setActiveSubItem(target); onNavigate?.(target); }
+      }
     } else if (isCollapsed) {
       const rawFirst = item.subItems?.[0];
       const firstLabel =

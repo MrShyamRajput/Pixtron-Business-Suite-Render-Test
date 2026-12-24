@@ -47,7 +47,6 @@ import {
 type ActiveTab = 'hardware' | 'software';
 type SortDir = 'asc' | 'desc';
 
-const CONTACTS = ['Aarav Mehta', 'Priya Nair', 'Rohan Kulkarni', 'Sneha Iyer', 'Vikram Desai', 'Sujal Naik'];
 
 const inputCls =
   'w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-800 outline-none focus:border-[#003985] focus:ring-2 focus:ring-[#003985]/15';
@@ -957,15 +956,14 @@ export default function Products() {
     );
   };
 
-  const handleBulkDelete = () => {
+  const handleBulkDelete = async () => {
     if (selectedIds.length === 0) return;
-    if (activeTab === 'hardware') {
-      store.deleteHardware(selectedIds);
-    } else {
-      store.deleteSoftware(selectedIds);
-    }
-    notify(`${selectedIds.length} product(s) deleted.`);
-    setSelectedIds([]);
+    const count = selectedIds.length;
+    try {
+      const result: any = activeTab === 'hardware' ? await store.deleteHardware(selectedIds) : await store.deleteSoftware(selectedIds);
+      notify(`${result?.archived_count ?? count} product(s) archived${result?.blocked?.length ? `; ${result.blocked.length} kept because they still have stock or open transfers.` : '.'}`);
+      setSelectedIds([]);
+    } catch (error) { notify(error instanceof Error ? error.message : 'Could not delete products.'); }
   };
 
   const resetFilters = () => {
@@ -1074,7 +1072,7 @@ export default function Products() {
         onViewModeChange={setViewMode}
         onRefresh={() => {
           resetFilters();
-          notify('Products refreshed.');
+          void store.refresh().then(() => notify('Products refreshed.')).catch((error) => notify(error instanceof Error ? error.message : 'Could not refresh products.'));
         }}
         columns={TOOLBAR_COLUMNS}
         visibleColumns={visibleCols}
@@ -1591,16 +1589,13 @@ export default function Products() {
             setHwFormOpen(false);
             setEditingHw(null);
           }}
-          onSave={(data, keepOpen) => {
+          onSave={async (data) => {
             if (editingHw) {
-              store.updateHardware(editingHw.id, data);
-              notify('Hardware product updated.');
-              setHwFormOpen(false);
-              setEditingHw(null);
+              try { await store.updateHardware(editingHw.id, data); notify('Hardware product updated.'); setHwFormOpen(false); setEditingHw(null); }
+              catch (error) { notify(error instanceof Error ? error.message : 'Could not update product.'); }
             } else {
-              store.addHardware(data);
-              notify('Hardware product added.');
-              if (!keepOpen) setHwFormOpen(false);
+              try { await store.addHardware(data); notify('Hardware product added.'); setHwFormOpen(false); }
+              catch (error) { notify(error instanceof Error ? error.message : 'Could not add product.'); }
             }
           }}
         />
@@ -1614,16 +1609,13 @@ export default function Products() {
             setSwFormOpen(false);
             setEditingSw(null);
           }}
-          onSave={(data, keepOpen) => {
+          onSave={async (data) => {
             if (editingSw) {
-              store.updateSoftware(editingSw.id, data);
-              notify('Software product updated.');
-              setSwFormOpen(false);
-              setEditingSw(null);
+              try { await store.updateSoftware(editingSw.id, data); notify('Software product updated.'); setSwFormOpen(false); setEditingSw(null); }
+              catch (error) { notify(error instanceof Error ? error.message : 'Could not update product.'); }
             } else {
-              store.addSoftware(data);
-              notify('Software product added.');
-              if (!keepOpen) setSwFormOpen(false);
+              try { await store.addSoftware(data); notify('Software product added.'); setSwFormOpen(false); }
+              catch (error) { notify(error instanceof Error ? error.message : 'Could not add product.'); }
             }
           }}
         />
@@ -1751,52 +1743,47 @@ function HardwareFormModal({
   onClose: () => void;
   onSave: (
     data: Omit<HardwareProduct, 'id' | 'dateCreated' | 'createdBy' | 'warehouseStock' | 'purchaseHistory' | 'salesHistory' | 'projectUsage' | 'minimumStock' | 'reservedStock'>,
-    keepOpen: boolean
-  ) => void;
+  ) => void | Promise<void>;
 }) {
   const [productName, setProductName] = useState(initial?.productName ?? '');
   const [partNumber, setPartNumber] = useState(initial?.partNumber ?? '');
   const [sku, setSku] = useState(initial?.sku ?? '');
   const [category, setCategory] = useState<HardwareCategory>(initial?.category ?? 'Printers');
+  const [productType, setProductType] = useState<'Good' | 'Service' | ''>(initial?.productType ?? '');
   const [currency, setCurrency] = useState<ProductCurrency>(initial?.currency ?? 'INR');
   const [cost, setCost] = useState(String(initial?.cost ?? 0));
   const [price, setPrice] = useState(String(initial?.price ?? 0));
   const [unit, setUnit] = useState<HardwareUnit>(initial?.unit ?? 'Piece');
   const [taxRate, setTaxRate] = useState(initial?.taxRate ?? 18);
-  const [contact, setContact] = useState(initial?.contact ?? CONTACTS[0]);
+  const [contact, setContact] = useState(initial?.contact ?? '');
+  const [contactNumber, setContactNumber] = useState(initial?.contactNumber ?? '');
   const [url, setUrl] = useState(initial?.url ?? '');
   const [description, setDescription] = useState(initial?.description ?? '');
   const [status, setStatus] = useState<ProductStatus>(initial?.status ?? 'Active');
 
-  const submit = (keepOpen: boolean) => {
-    if (!productName.trim() || Number(price) < 0 || Number(cost) < 0) return;
-    onSave(
+  const [saving, setSaving] = useState(false);
+  const submit = async () => {
+    if (!productName.trim() || !productType || Number(price) < 0 || Number(cost) < 0) return;
+    setSaving(true);
+    try { await onSave(
       {
         productName: productName.trim(),
         partNumber: partNumber.trim(),
         sku: sku.trim(),
         category,
-        productType: 'Good',
+        productType,
         currency,
         cost: Number(cost) || 0,
         price: Number(price) || 0,
         unit,
         taxRate,
         contact,
+        contactNumber,
         url: url.trim(),
         description: description.trim(),
         status,
-      },
-      keepOpen
-    );
-    if (keepOpen) {
-      setProductName('');
-      setPartNumber('');
-      setSku('');
-      setCost('0');
-      setPrice('0');
-      setDescription('');
-    }
+      }
+    ); } finally { setSaving(false); }
   };
 
   return (
@@ -1804,7 +1791,7 @@ function HardwareFormModal({
       <form
         onSubmit={(e: FormEvent) => {
           e.preventDefault();
-          submit(false);
+          void submit();
         }}
         className="flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-xl bg-white shadow-2xl"
       >
@@ -1837,8 +1824,10 @@ function HardwareFormModal({
             </select>
           </div>
           <div>
-            <label className={labelCls}>Product Type</label>
-            <input value="Good" disabled className={`${inputCls} bg-slate-100 text-slate-500`} />
+            <label className={labelCls}>Product Type *</label>
+            <select required value={productType} onChange={(e) => setProductType(e.target.value as 'Good' | 'Service' | '')} className={inputCls}>
+              <option value="">Select product type</option><option value="Good">Good</option><option value="Service">Service</option>
+            </select>
           </div>
           <div>
             <label className={labelCls}>Currency</label>
@@ -1854,11 +1843,11 @@ function HardwareFormModal({
           </div>
           <div>
             <label className={labelCls}>Cost</label>
-            <input type="number" min="0" value={cost} onChange={(e) => setCost(e.target.value)} className={inputCls} />
+            <input type="number" min="0" step="0.01" value={cost} onChange={(e) => setCost(e.target.value)} className={inputCls} />
           </div>
           <div>
             <label className={labelCls}>Price *</label>
-            <input required type="number" min="0" value={price} onChange={(e) => setPrice(e.target.value)} className={inputCls} />
+            <input required type="number" min="0" step="0.01" value={price} onChange={(e) => setPrice(e.target.value)} className={inputCls} />
           </div>
           <div>
             <label className={labelCls}>Tax Rate (%)</label>
@@ -1868,9 +1857,11 @@ function HardwareFormModal({
           </div>
           <div>
             <label className={labelCls}>Contact</label>
-            <select value={contact} onChange={(e) => setContact(e.target.value)} className={inputCls}>
-              {CONTACTS.map((c) => <option key={c} value={c}>{c}</option>)}
-            </select>
+            <input value={contact} onChange={(e) => setContact(e.target.value)} pattern="[A-Za-z][A-Za-z .'-]*" title="Enter a name using letters, spaces, apostrophes, periods, or hyphens" className={inputCls} placeholder="Contact name (optional)" />
+          </div>
+          <div>
+            <label className={labelCls}>Contact Number</label>
+            <input type="tel" inputMode="numeric" pattern="[0-9]{10}" minLength={10} maxLength={10} title="Enter a 10-digit mobile number" value={contactNumber} onChange={(e) => setContactNumber(e.target.value.replace(/\D/g, '').slice(0, 10))} className={inputCls} placeholder="10-digit number (optional)" />
           </div>
           <div>
             <label className={labelCls}>URL</label>
@@ -1893,16 +1884,7 @@ function HardwareFormModal({
           <button type="button" onClick={onClose} className="rounded-lg border border-slate-300 px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">
             Cancel
           </button>
-          {!initial && (
-            <button
-              type="button"
-              onClick={() => submit(true)}
-              className="rounded-lg border border-[#003985] px-3.5 py-2 text-xs font-semibold text-[#003985] hover:bg-[#003985]/5"
-            >
-              Save and Continue
-            </button>
-          )}
-          <button type="submit" className="rounded-lg bg-[#ED691D] px-4 py-2 text-xs font-semibold text-white hover:bg-[#d85a12]">
+          <button type="submit" disabled={saving} className="rounded-lg bg-[#ED691D] px-4 py-2 text-xs font-semibold text-white hover:bg-[#d85a12] disabled:opacity-60">
             Save
           </button>
         </div>
@@ -1920,8 +1902,7 @@ function SoftwareFormModal({
   onClose: () => void;
   onSave: (
     data: Omit<SoftwareProduct, 'id' | 'dateCreated' | 'createdBy' | 'relatedSales' | 'relatedProjects'>,
-    keepOpen: boolean
-  ) => void;
+  ) => void | Promise<void>;
 }) {
   const [softwareName, setSoftwareName] = useState(initial?.softwareName ?? SOFTWARE_NAMES[0]);
   const [productCode, setProductCode] = useState(initial?.productCode ?? '');
@@ -1931,14 +1912,17 @@ function SoftwareFormModal({
   const [currency, setCurrency] = useState<ProductCurrency>(initial?.currency ?? 'INR');
   const [cost, setCost] = useState(String(initial?.cost ?? 0));
   const [price, setPrice] = useState(String(initial?.price ?? 0));
-  const [contact, setContact] = useState(initial?.contact ?? CONTACTS[0]);
+  const [contact, setContact] = useState(initial?.contact ?? '');
+  const [contactNumber, setContactNumber] = useState(initial?.contactNumber ?? '');
   const [url, setUrl] = useState(initial?.url ?? '');
   const [description, setDescription] = useState(initial?.description ?? '');
   const [status, setStatus] = useState<ProductStatus>(initial?.status ?? 'Active');
 
-  const submit = (keepOpen: boolean) => {
+  const [saving, setSaving] = useState(false);
+  const submit = async () => {
     if (!softwareName.trim() || Number(price) < 0 || Number(cost) < 0) return;
-    onSave(
+    setSaving(true);
+    try { await onSave(
       {
         softwareName: softwareName.trim(),
         productCode: productCode.trim(),
@@ -1949,18 +1933,12 @@ function SoftwareFormModal({
         cost: Number(cost) || 0,
         price: Number(price) || 0,
         contact,
+        contactNumber,
         url: url.trim(),
         description: description.trim(),
         status,
-      },
-      keepOpen
-    );
-    if (keepOpen) {
-      setProductCode('');
-      setCost('0');
-      setPrice('0');
-      setDescription('');
-    }
+      }
+    ); } finally { setSaving(false); }
   };
 
   return (
@@ -1968,7 +1946,7 @@ function SoftwareFormModal({
       <form
         onSubmit={(e: FormEvent) => {
           e.preventDefault();
-          submit(false);
+          void submit();
         }}
         className="flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-xl bg-white shadow-2xl"
       >
@@ -2016,17 +1994,19 @@ function SoftwareFormModal({
           </div>
           <div>
             <label className={labelCls}>Cost</label>
-            <input type="number" min="0" value={cost} onChange={(e) => setCost(e.target.value)} className={inputCls} />
+            <input type="number" min="0" step="0.01" value={cost} onChange={(e) => setCost(e.target.value)} className={inputCls} />
           </div>
           <div>
             <label className={labelCls}>Price *</label>
-            <input required type="number" min="0" value={price} onChange={(e) => setPrice(e.target.value)} className={inputCls} />
+            <input required type="number" min="0" step="0.01" value={price} onChange={(e) => setPrice(e.target.value)} className={inputCls} />
           </div>
           <div>
             <label className={labelCls}>Contact</label>
-            <select value={contact} onChange={(e) => setContact(e.target.value)} className={inputCls}>
-              {CONTACTS.map((c) => <option key={c} value={c}>{c}</option>)}
-            </select>
+            <input value={contact} onChange={(e) => setContact(e.target.value)} pattern="[A-Za-z][A-Za-z .'-]*" title="Enter a name using letters, spaces, apostrophes, periods, or hyphens" className={inputCls} placeholder="Contact name (optional)" />
+          </div>
+          <div>
+            <label className={labelCls}>Contact Number</label>
+            <input type="tel" inputMode="numeric" pattern="[0-9]{10}" minLength={10} maxLength={10} title="Enter a 10-digit mobile number" value={contactNumber} onChange={(e) => setContactNumber(e.target.value.replace(/\D/g, '').slice(0, 10))} className={inputCls} placeholder="10-digit number (optional)" />
           </div>
           <div>
             <label className={labelCls}>Status</label>
@@ -2049,16 +2029,7 @@ function SoftwareFormModal({
           <button type="button" onClick={onClose} className="rounded-lg border border-slate-300 px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">
             Cancel
           </button>
-          {!initial && (
-            <button
-              type="button"
-              onClick={() => submit(true)}
-              className="rounded-lg border border-[#003985] px-3.5 py-2 text-xs font-semibold text-[#003985] hover:bg-[#003985]/5"
-            >
-              Save and Continue
-            </button>
-          )}
-          <button type="submit" className="rounded-lg bg-[#ED691D] px-4 py-2 text-xs font-semibold text-white hover:bg-[#d85a12]">
+          <button type="submit" disabled={saving} className="rounded-lg bg-[#ED691D] px-4 py-2 text-xs font-semibold text-white hover:bg-[#d85a12] disabled:opacity-60">
             Save
           </button>
         </div>
